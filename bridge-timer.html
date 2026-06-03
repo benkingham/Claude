@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge Session Timer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #111111;
+    --fg: #ffffff;
+    --fg-dim: #aaaaaa;
+    --warning: #FFA500;
+    --danger: #FF3333;
+    --accent: #4488ff;
+    --toolbar-bg: rgba(255,255,255,0.07);
+    --panel-bg: #1e1e1e;
+    --border: rgba(255,255,255,0.12);
+    --btn-bg: rgba(255,255,255,0.1);
+    --btn-hover: rgba(255,255,255,0.18);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  #clock {
+    font-size: clamp(12px, 1.8vw, 20px);
+    color: var(--fg-dim);
+    letter-spacing: 0.05em;
+    min-width: 60px;
+  }
+
+  #board-info {
+    font-size: clamp(12px, 1.8vw, 20px);
+    color: var(--fg-dim);
+    text-align: center;
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  #topbar-right {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 60px;
+    justify-content: flex-end;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    color: var(--fg-dim);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 18px;
+    transition: color 0.15s, background 0.15s;
+    line-height: 1;
+  }
+  .icon-btn:hover { color: var(--fg); background: var(--btn-hover); }
+  .icon-btn.active { color: var(--accent); }
+
+  /* ── MAIN STAGE ── */
+  #stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 1.5vh, 20px);
+    padding: 0 16px;
+    position: relative;
+    transition: color 0.4s;
+  }
+
+  #stage.warning { color: var(--warning); }
+  #stage.danger  { color: var(--danger); }
+
+  /* progress bar */
+  #progress-wrap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+  }
+  #progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 1s linear, background 0.4s;
+    width: 100%;
+  }
+  #stage.warning #progress-bar { background: var(--warning); }
+  #stage.danger  #progress-bar { background: var(--danger); }
+
+  /* round label */
+  #round-label {
+    font-size: clamp(22px, 5vw, 72px);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    opacity: 0.9;
+    text-align: center;
+  }
+
+  /* timer */
+  #timer {
+    font-size: clamp(80px, 20vw, 350px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    transition: color 0.4s;
+  }
+
+  @keyframes flash {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.25; }
+  }
+  #timer.flashing { animation: flash 0.5s ease-in-out 4; }
+
+  /* status */
+  #status {
+    font-size: clamp(14px, 2.5vw, 36px);
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    text-align: center;
+  }
+
+  #paused-banner {
+    font-size: clamp(20px, 4vw, 60px);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-align: center;
+    display: none;
+  }
+  body.paused #paused-banner { display: block; }
+  body.paused #status { display: none; }
+
+  /* locked overlay */
+  #lock-indicator {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(60px, 15vw, 200px);
+    opacity: 0.08;
+    pointer-events: none;
+    display: none;
+  }
+  body.locked #lock-indicator { display: block; }
+
+  /* ── TOOLBAR ── */
+  #toolbar {
+    flex-shrink: 0;
+    background: var(--toolbar-bg);
+    border-top: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 10;
+  }
+
+  body.locked #toolbar { pointer-events: none; opacity: 0.3; }
+
+  .btn {
+    background: var(--btn-bg);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: clamp(12px, 1.6vw, 16px);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--btn-hover); border-color: rgba(255,255,255,0.25); }
+  .btn:active { transform: scale(0.96); }
+  .btn.primary { background: rgba(68,136,255,0.2); border-color: var(--accent); color: var(--accent); }
+  .btn.primary:hover { background: rgba(68,136,255,0.35); }
+  .btn.danger-btn { background: rgba(255,51,51,0.15); border-color: var(--danger); color: var(--danger); }
+  .btn kbd {
+    font-size: 0.75em;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-family: inherit;
+  }
+
+  .btn-sep {
+    width: 1px;
+    height: 28px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  /* ── SETTINGS PANEL ── */
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  #overlay.open { display: flex; }
+
+  #settings-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+    width: min(500px, 94vw);
+    max-height: 90dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  #settings-panel h2 {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .field-group small {
+    font-size: 12px;
+    color: var(--fg-dim);
+    opacity: 0.7;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  input[type="number"], input[type="text"], select {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 15px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="number"]:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+  select option { background: #2a2a2a; }
+
+  .file-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+  .file-label:hover { background: rgba(255,255,255,0.1); }
+  input[type="file"] { display: none; }
+
+  #upload-name {
+    font-size: 12px;
+    color: var(--fg-dim);
+    margin-top: 4px;
+    padding-left: 2px;
+  }
+
+  .settings-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 4px;
+  }
+
+  /* validation error */
+  .field-error {
+    font-size: 12px;
+    color: var(--danger);
+    display: none;
+  }
+  .field-error.show { display: block; }
+
+  /* keyboard hint panel */
+  #keys-panel {
+    display: none;
+    position: fixed;
+    bottom: 70px;
+    right: 16px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    z-index: 50;
+    min-width: 220px;
+  }
+  #keys-panel.open { display: block; }
+  #keys-panel h3 { font-size: 13px; color: var(--fg-dim); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.07em; }
+  .key-row { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 6px; font-size: 13px; }
+  .key-row kbd {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Lock overlay icon -->
+<div id="lock-indicator">🔒</div>
+
+<!-- Top bar -->
+<div id="topbar">
+  <div id="clock">--:--</div>
+  <div id="board-info"></div>
+  <div id="topbar-right">
+    <button class="icon-btn" id="btn-keys" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">⌨</button>
+    <button class="icon-btn" id="btn-lock" title="Director lock (L)" aria-label="Lock controls">🔓</button>
+    <button class="icon-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+    <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings">⚙</button>
+  </div>
+</div>
+
+<!-- Keyboard hints panel -->
+<div id="keys-panel">
+  <h3>Keyboard Shortcuts</h3>
+  <div class="key-row"><span>Pause / Resume</span><kbd>Space</kbd></div>
+  <div class="key-row"><span>Next Round</span><kbd>→</kbd></div>
+  <div class="key-row"><span>Previous Round</span><kbd>←</kbd></div>
+  <div class="key-row"><span>Add Minute</span><kbd>+</kbd></div>
+  <div class="key-row"><span>Remove Minute</span><kbd>-</kbd></div>
+  <div class="key-row"><span>Reset Round</span><kbd>R</kbd></div>
+  <div class="key-row"><span>Fullscreen</span><kbd>F</kbd></div>
+  <div class="key-row"><span>Lock</span><kbd>L</kbd></div>
+</div>
+
+<!-- Main stage -->
+<div id="stage">
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <div id="round-label">Round 1</div>
+  <div id="timer">00:00</div>
+  <div id="status">Ready</div>
+  <div id="paused-banner">⏸ PAUSED</div>
+</div>
+
+<!-- Toolbar -->
+<div id="toolbar">
+  <button class="btn primary" id="btn-start">▶ Start</button>
+  <button class="btn" id="btn-pause" disabled>⏸ Pause <kbd>Space</kbd></button>
+  <div class="btn-sep"></div>
+  <button class="btn" id="btn-prev">◀◀ Prev <kbd>←</kbd></button>
+  <button class="btn" id="btn-reset">↺ Reset <kbd>R</kbd></button>
+  <button class="btn" id="btn-next">Next ▶▶ <kbd>→</kbd></button>
+  <div class="btn-sep"></div>
+  <button class="btn" id="btn-add">+1:00 <kbd>+</kbd></button>
+  <button class="btn" id="btn-sub">−1:00 <kbd>-</kbd></button>
+</div>
+
+<!-- Settings overlay -->
+<div id="overlay">
+  <div id="settings-panel" role="dialog" aria-modal="true" aria-label="Session Settings">
+    <h2>⚙ Session Settings</h2>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>Round Length (min)</label>
+        <input type="number" id="s-round-len" min="1" max="60" value="8">
+      </div>
+      <div class="field-group">
+        <label>Warning Time (min)</label>
+        <input type="number" id="s-warn-time" min="0" max="30" value="2">
+        <div class="field-error" id="warn-error">Must be less than round length</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>Starting Round</label>
+        <input type="number" id="s-start-round" min="1" max="99" value="1">
+      </div>
+      <div class="field-group">
+        <label>Total Rounds (optional)</label>
+        <input type="number" id="s-total-rounds" min="0" max="99" value="" placeholder="–">
+        <small>Leave blank to hide total</small>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Board Info (optional)</label>
+      <input type="text" id="s-board-info" maxlength="40" placeholder="e.g. Boards 13–15">
+      <small>Shown in top bar</small>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label>Warning Sound</label>
+        <select id="s-warn-sound">
+          <option value="beep">Default Beep</option>
+          <option value="chime">Chime</option>
+          <option value="bell">Bell</option>
+          <option value="upload-warn">Uploaded File</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>End-of-Round Sound</label>
+        <select id="s-end-sound">
+          <option value="same">Same as Warning</option>
+          <option value="triple">Triple Beep</option>
+          <option value="single">Single Beep</option>
+          <option value="upload-end">Uploaded File</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group" id="upload-warn-group" style="display:none">
+      <label>Upload Warning Sound</label>
+      <label class="file-label">📁 Choose audio file
+        <input type="file" id="upload-warn-file" accept="audio/*">
+      </label>
+      <div id="upload-warn-name" class="upload-name"></div>
+    </div>
+
+    <div class="field-group" id="upload-end-group" style="display:none">
+      <label>Upload End-of-Round Sound</label>
+      <label class="file-label">📁 Choose audio file
+        <input type="file" id="upload-end-file" accept="audio/*">
+      </label>
+      <div id="upload-end-name" class="upload-name"></div>
+    </div>
+
+    <div class="settings-footer">
+      <button class="btn" id="btn-settings-cancel">Cancel</button>
+      <button class="btn primary" id="btn-settings-save">Apply Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+
+const DEFAULT_SETTINGS = {
+  roundLen: 8,
+  warnTime: 2,
+  startRound: 1,
+  totalRounds: null,
+  boardInfo: '',
+  warnSound: 'beep',
+  endSound: 'triple',
+};
+
+let cfg = { ...DEFAULT_SETTINGS };
+let round = 1;
+let remainMs = 0;
+let running = false;
+let paused = false;
+let started = false;
+let warnedThisRound = false;
+let endedThisRound = false;
+let lastTick = null;
+let rafId = null;
+let locked = false;
+let userAudioWarn = null;  // ArrayBuffer
+let userAudioEnd  = null;
+
+// ── PERSISTENCE ───────────────────────────────────────────────────────────────
+
+function saveSettings() {
+  const s = {
+    roundLen: cfg.roundLen,
+    warnTime: cfg.warnTime,
+    startRound: cfg.startRound,
+    totalRounds: cfg.totalRounds,
+    boardInfo: cfg.boardInfo,
+    warnSound: cfg.warnSound,
+    endSound: cfg.endSound,
+  };
+  try { localStorage.setItem('bridgeTimer', JSON.stringify(s)); } catch(e) {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('bridgeTimer');
+    if (raw) Object.assign(cfg, JSON.parse(raw));
+  } catch(e) {}
+}
+
+// ── AUDIO ─────────────────────────────────────────────────────────────────────
+
+let audioCtx = null;
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, dur, vol = 0.6) {
+  const ctx = getCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(vol, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  osc.start(ctx.currentTime);
+  osc.stop(ctx.currentTime + dur);
+}
+
+function playChime() {
+  // Pleasant two-tone chime
+  playTone(880, 0.6, 0.5);
+  setTimeout(() => playTone(1100, 0.8, 0.4), 200);
+}
+
+function playBell() {
+  playTone(1047, 1.2, 0.6);
+  playTone(1319, 0.9, 0.3);
+}
+
+function playSingleBeep() {
+  playTone(880, 0.5);
+}
+
+function playTripleBeep() {
+  playSingleBeep();
+  setTimeout(() => playSingleBeep(), 400);
+  setTimeout(() => playSingleBeep(), 800);
+}
+
+async function playUserAudio(buffer) {
+  if (!buffer) return;
+  try {
+    const ctx = getCtx();
+    const decoded = await ctx.decodeAudioData(buffer.slice(0));
+    const src = ctx.createBufferSource();
+    src.buffer = decoded;
+    src.connect(ctx.destination);
+    src.start();
+  } catch(e) { console.warn('Audio play failed', e); }
+}
+
+function playWarning() {
+  if (cfg.warnSound === 'upload-warn' && userAudioWarn) {
+    playUserAudio(userAudioWarn);
+  } else if (cfg.warnSound === 'chime') {
+    playChime();
+  } else if (cfg.warnSound === 'bell') {
+    playBell();
+  } else {
+    playSingleBeep();
+  }
+}
+
+function playEndRound() {
+  const sound = cfg.endSound === 'same' ? cfg.warnSound : cfg.endSound;
+  if (sound === 'upload-end' && userAudioEnd) {
+    playUserAudio(userAudioEnd);
+  } else if (sound === 'upload-warn' && userAudioWarn) {
+    playUserAudio(userAudioWarn);
+  } else if (sound === 'chime') {
+    playChime();
+  } else if (sound === 'bell') {
+    playBell();
+  } else if (sound === 'single') {
+    playSingleBeep();
+  } else {
+    // triple (default) or same-as-warning-beep
+    playTripleBeep();
+  }
+}
+
+// ── TIMER LOGIC ───────────────────────────────────────────────────────────────
+
+function roundLenMs()  { return cfg.roundLen * 60 * 1000; }
+function warnThreshMs() { return cfg.warnTime * 60 * 1000; }
+
+function resetForRound(r) {
+  round = r;
+  remainMs = roundLenMs();
+  warnedThisRound = false;
+  endedThisRound = false;
+}
+
+function tick(now) {
+  if (!running || paused) { lastTick = null; rafId = requestAnimationFrame(tick); return; }
+
+  if (lastTick !== null) {
+    const delta = now - lastTick;
+    remainMs = Math.max(0, remainMs - delta);
+  }
+  lastTick = now;
+
+  const warn = warnThreshMs();
+
+  if (!warnedThisRound && remainMs <= warn && warn > 0) {
+    warnedThisRound = true;
+    playWarning();
+  }
+
+  if (!endedThisRound && remainMs <= 0) {
+    endedThisRound = true;
+    playEndRound();
+    flashDanger();
+    setTimeout(() => advanceRound(), 1500);
+  }
+
+  updateDisplay();
+  rafId = requestAnimationFrame(tick);
+}
+
+function flashDanger() {
+  const t = document.getElementById('timer');
+  t.classList.remove('flashing');
+  void t.offsetWidth; // reflow
+  t.classList.add('flashing');
+  setTimeout(() => t.classList.remove('flashing'), 2200);
+}
+
+function advanceRound() {
+  resetForRound(round + 1);
+  warnedThisRound = false;
+  endedThisRound = false;
+  updateDisplay();
+}
+
+function updateDisplay() {
+  const ms = Math.max(0, remainMs);
+  const totalSec = Math.ceil(ms / 1000);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  const timerStr = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+
+  document.getElementById('timer').textContent = timerStr;
+  document.title = running ? `${timerStr} – Round ${round} – Bridge Timer` : 'Bridge Timer';
+
+  // Round label
+  const total = cfg.totalRounds ? ` of ${cfg.totalRounds}` : '';
+  document.getElementById('round-label').textContent = `Round ${round}${total}`;
+
+  // Stage colour
+  const stage = document.getElementById('stage');
+  stage.classList.remove('warning', 'danger');
+  if (!started) {
+    document.getElementById('status').textContent = 'Ready';
+  } else if (ms <= 0) {
+    stage.classList.add('danger');
+    document.getElementById('status').textContent = 'Round Complete';
+  } else if (ms <= warnThreshMs()) {
+    stage.classList.add('warning');
+    document.getElementById('status').textContent = 'Warning Period';
+  } else {
+    document.getElementById('status').textContent = 'Normal Play';
+  }
+
+  // Progress bar
+  const pct = roundLenMs() > 0 ? (ms / roundLenMs()) * 100 : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// ── CONTROLS ──────────────────────────────────────────────────────────────────
+
+function doStart() {
+  if (started && !paused) return;
+  if (!started) {
+    resetForRound(cfg.startRound);
+    started = true;
+  }
+  running = true;
+  paused = false;
+  document.body.classList.remove('paused');
+  lastTick = null;
+  if (!rafId) rafId = requestAnimationFrame(tick);
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('btn-pause').disabled = false;
+  updateDisplay();
+}
+
+function doPause() {
+  if (!started) return;
+  if (paused) {
+    paused = false;
+    document.body.classList.remove('paused');
+    lastTick = null;
+  } else {
+    paused = true;
+    document.body.classList.add('paused');
+  }
+  updateDisplay();
+}
+
+function doReset() {
+  if (!started) return;
+  remainMs = roundLenMs();
+  warnedThisRound = false;
+  endedThisRound = false;
+  lastTick = null;
+  updateDisplay();
+}
+
+function doPrev() {
+  if (!started) return;
+  if (round > 1) resetForRound(round - 1);
+  else resetForRound(1);
+  lastTick = null;
+  updateDisplay();
+}
+
+function doNext() {
+  if (!started) return;
+  resetForRound(round + 1);
+  lastTick = null;
+  updateDisplay();
+}
+
+function doAdd() {
+  if (!started) return;
+  remainMs += 60000;
+  updateDisplay();
+}
+
+function doSub() {
+  if (!started) return;
+  remainMs = Math.max(0, remainMs - 60000);
+  updateDisplay();
+}
+
+function doLock() {
+  if (!started) return;
+  locked = !locked;
+  document.body.classList.toggle('locked', locked);
+  document.getElementById('btn-lock').textContent = locked ? '🔒' : '🔓';
+  document.getElementById('btn-lock').title = locked ? 'Unlock controls (L)' : 'Director lock (L)';
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+
+function openSettings() {
+  const p = document.getElementById('settings-panel');
+  document.getElementById('s-round-len').value = cfg.roundLen;
+  document.getElementById('s-warn-time').value = cfg.warnTime;
+  document.getElementById('s-start-round').value = cfg.startRound;
+  document.getElementById('s-total-rounds').value = cfg.totalRounds ?? '';
+  document.getElementById('s-board-info').value = cfg.boardInfo;
+  document.getElementById('s-warn-sound').value = cfg.warnSound;
+  document.getElementById('s-end-sound').value = cfg.endSound;
+  updateUploadVisibility();
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('s-round-len').focus();
+}
+
+function closeSettings() {
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function updateUploadVisibility() {
+  const ws = document.getElementById('s-warn-sound').value;
+  const es = document.getElementById('s-end-sound').value;
+  document.getElementById('upload-warn-group').style.display = ws === 'upload-warn' ? '' : 'none';
+  document.getElementById('upload-end-group').style.display  = es === 'upload-end'  ? '' : 'none';
+}
+
+function saveAndClose() {
+  const rl = parseInt(document.getElementById('s-round-len').value, 10);
+  const wt = parseInt(document.getElementById('s-warn-time').value, 10);
+  const errEl = document.getElementById('warn-error');
+
+  if (wt >= rl) {
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+
+  const wasStarted = started;
+  const prevRoundLen = cfg.roundLen;
+
+  cfg.roundLen   = rl;
+  cfg.warnTime   = wt;
+  cfg.startRound = parseInt(document.getElementById('s-start-round').value, 10) || 1;
+  const tr = document.getElementById('s-total-rounds').value.trim();
+  cfg.totalRounds = tr ? parseInt(tr, 10) : null;
+  cfg.boardInfo   = document.getElementById('s-board-info').value.trim();
+  cfg.warnSound   = document.getElementById('s-warn-sound').value;
+  cfg.endSound    = document.getElementById('s-end-sound').value;
+
+  document.getElementById('board-info').textContent = cfg.boardInfo;
+
+  // If round length changed and timer is running, scale remaining time
+  if (wasStarted && cfg.roundLen !== prevRoundLen) {
+    remainMs = roundLenMs();
+    warnedThisRound = false;
+    endedThisRound = false;
+  }
+
+  if (!wasStarted) {
+    remainMs = roundLenMs();
+    round = cfg.startRound;
+    updateDisplay();
+  }
+
+  saveSettings();
+  closeSettings();
+  updateDisplay();
+}
+
+// ── FILE UPLOADS ──────────────────────────────────────────────────────────────
+
+function handleFileUpload(inputId, nameId, slot) {
+  const input = document.getElementById(inputId);
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    if (!file) return;
+    document.getElementById(nameId).textContent = file.name;
+    const buf = await file.arrayBuffer();
+    if (slot === 'warn') userAudioWarn = buf;
+    else userAudioEnd = buf;
+  });
+}
+
+// ── CLOCK ─────────────────────────────────────────────────────────────────────
+
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}`;
+}
+
+setInterval(updateClock, 10000);
+updateClock();
+
+// ── FULLSCREEN ────────────────────────────────────────────────────────────────
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const btn = document.getElementById('btn-fullscreen');
+  btn.textContent = document.fullscreenElement ? '⛶' : '⛶';
+  btn.classList.toggle('active', !!document.fullscreenElement);
+});
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────────
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('overlay').classList.contains('open')) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+  // Lock only blocks toolbar actions, not L/F
+  const isLocked = locked;
+
+  switch (e.key) {
+    case ' ':
+      e.preventDefault();
+      if (!isLocked) { if (!started) doStart(); else doPause(); }
+      break;
+    case 'ArrowRight':
+      e.preventDefault();
+      if (!isLocked) doNext();
+      break;
+    case 'ArrowLeft':
+      e.preventDefault();
+      if (!isLocked) doPrev();
+      break;
+    case '+': case '=':
+      if (!isLocked) doAdd();
+      break;
+    case '-': case '_':
+      if (!isLocked) doSub();
+      break;
+    case 'f': case 'F':
+      toggleFullscreen();
+      break;
+    case 'r': case 'R':
+      if (!isLocked) doReset();
+      break;
+    case 'l': case 'L':
+      doLock();
+      break;
+  }
+});
+
+// ── WIRING ────────────────────────────────────────────────────────────────────
+
+document.getElementById('btn-start').addEventListener('click', () => { doStart(); getCtx(); });
+document.getElementById('btn-pause').addEventListener('click', doPause);
+document.getElementById('btn-reset').addEventListener('click', doReset);
+document.getElementById('btn-prev').addEventListener('click', doPrev);
+document.getElementById('btn-next').addEventListener('click', doNext);
+document.getElementById('btn-add').addEventListener('click', doAdd);
+document.getElementById('btn-sub').addEventListener('click', doSub);
+document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+document.getElementById('btn-lock').addEventListener('click', doLock);
+document.getElementById('btn-settings').addEventListener('click', openSettings);
+document.getElementById('btn-settings-cancel').addEventListener('click', closeSettings);
+document.getElementById('btn-settings-save').addEventListener('click', saveAndClose);
+
+document.getElementById('btn-keys').addEventListener('click', () => {
+  document.getElementById('keys-panel').classList.toggle('open');
+});
+
+document.getElementById('s-warn-sound').addEventListener('change', updateUploadVisibility);
+document.getElementById('s-end-sound').addEventListener('change', updateUploadVisibility);
+
+document.getElementById('overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('overlay')) closeSettings();
+});
+
+handleFileUpload('upload-warn-file', 'upload-warn-name', 'warn');
+handleFileUpload('upload-end-file',  'upload-end-name',  'end');
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+
+loadSettings();
+round = cfg.startRound;
+remainMs = roundLenMs();
+document.getElementById('board-info').textContent = cfg.boardInfo;
+updateDisplay();
+</script>
+</body>
+</html>
