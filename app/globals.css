@@ -1,0 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #1B4332;
+  --accent: #C9A84C;
+  --cream: #F9F6EF;
+}
+
+body {
+  background-color: #F9F6EF;
+  font-family: 'DM Sans', sans-serif;
+  color: #1A1A1A;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', serif;
+}

@@ -1,0 +1,181 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PlayingLevel {
+  BEGINNER
+  NOVICE
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum BaseSystem {
+  STANDARD_AMERICAN
+  TWO_OVER_ONE
+  PRECISION
+  ACOL
+  NATURAL
+  OTHER
+}
+
+enum SwipeDirection {
+  LEFT
+  RIGHT
+}
+
+enum ReportReason {
+  FAKE_PROFILE
+  INAPPROPRIATE_PHOTO
+  SPAM
+  HARASSMENT
+}
+
+enum ClubSuggestionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  password        String
+  firstName       String
+  lastName        String
+  role            Role      @default(USER)
+  profileComplete Boolean   @default(false)
+  paused          Boolean   @default(false)
+  suspended       Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  profile         Profile?
+  swipesGiven     Swipe[]   @relation("SwipesGiven")
+  swipesReceived  Swipe[]   @relation("SwipesReceived")
+  matchesAs1      Match[]   @relation("MatchUser1")
+  matchesAs2      Match[]   @relation("MatchUser2")
+  reportsGiven    Report[]  @relation("ReportsGiven")
+  reportsReceived Report[]  @relation("ReportsReceived")
+  clubSuggestions ClubSuggestion[]
+}
+
+model Profile {
+  id            String       @id @default(cuid())
+  userId        String       @unique
+  photoUrl      String       @default("")
+  suburb        String       @default("")
+  state         String       @default("VIC")
+  country       String       @default("Australia")
+  playingLevel  PlayingLevel?
+  baseSystem    BaseSystem?
+  systemTags    String[]
+  ambitions     String[]
+  aboutMe       String?
+  contactEmail  String       @default("")
+  contactPhone  String?
+  prefLevel     String       @default("ANY")
+  prefRadiusKm  Int          @default(50)
+  primaryClubId String?
+  lat           Float?
+  lng           Float?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  primaryClub   Club?        @relation("PrimaryClub", fields: [primaryClubId], references: [id])
+  profileClubs  ProfileClub[]
+}
+
+model Club {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  suburb       String        @default("")
+  state        String        @default("VIC")
+  country      String        @default("Australia")
+  approved     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+
+  profileClubs ProfileClub[]
+  primaryFor   Profile[]     @relation("PrimaryClub")
+}
+
+model ProfileClub {
+  profileId  String
+  clubId     String
+  isPrimary  Boolean  @default(false)
+
+  profile    Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  club       Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, clubId])
+}
+
+model Swipe {
+  id        String         @id @default(cuid())
+  swiperId  String
+  swipedId  String
+  direction SwipeDirection
+  createdAt DateTime       @default(now())
+
+  swiper    User           @relation("SwipesGiven", fields: [swiperId], references: [id], onDelete: Cascade)
+  swiped    User           @relation("SwipesReceived", fields: [swipedId], references: [id], onDelete: Cascade)
+
+  @@unique([swiperId, swipedId])
+}
+
+model Match {
+  id        String   @id @default(cuid())
+  user1Id   String
+  user2Id   String
+  createdAt DateTime @default(now())
+
+  user1     User     @relation("MatchUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2     User     @relation("MatchUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+
+  @@unique([user1Id, user2Id])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  reportedId String
+  reason     ReportReason
+  notes      String?
+  resolved   Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  reporter   User         @relation("ReportsGiven", fields: [reporterId], references: [id], onDelete: Cascade)
+  reported   User         @relation("ReportsReceived", fields: [reportedId], references: [id], onDelete: Cascade)
+}
+
+model ClubSuggestion {
+  id          String               @id @default(cuid())
+  suggestedBy String
+  clubName    String
+  suburb      String
+  status      ClubSuggestionStatus @default(PENDING)
+  createdAt   DateTime             @default(now())
+
+  user        User                 @relation(fields: [suggestedBy], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  target     String?
+  adminEmail String
+  createdAt  DateTime @default(now())
+}

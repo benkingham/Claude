@@ -1,0 +1,17 @@
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { redirect } from 'next/navigation'
+import { BottomNav } from '@/components/layout/BottomNav'
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const session = await getServerSession(authOptions)
+  if (!session) redirect('/login')
+  if (!session.user.profileComplete) redirect('/onboarding')
+
+  return (
+    <div className="min-h-screen bg-[#F9F6EF]">
+      {children}
+      <BottomNav />
+    </div>
+  )
+}
