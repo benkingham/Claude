@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trees of the World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   =========================================== */
+
+html, body {
+    width: 100%; height: 100%;
+    margin: 0; overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+.deck-viewport {
+    position: fixed; inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #0a0a0a);
+}
+.deck-stage {
+    position: absolute; left: 0; top: 0;
+    width: 1920px; height: 1080px;
+    overflow: hidden; transform-origin: 0 0;
+    background: var(--slide-bg, #0a0a0a);
+}
+.slide {
+    position: absolute; inset: 0;
+    width: 1920px; height: 1080px;
+    overflow: hidden; display: block;
+    visibility: hidden; opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #0a0a0a);
+}
+.slide.active, .slide.visible {
+    visibility: visible; opacity: 1;
+    pointer-events: auto; z-index: 1;
+}
+img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+.deck-controls {
+    position: fixed; left: 50%; bottom: 22px;
+    transform: translateX(-50%); z-index: 1000;
+}
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; }
+    .slide { position: relative; display: block !important; visibility: visible !important;
+             opacity: 1 !important; pointer-events: auto !important;
+             width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .deck-controls { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === DESIGN TOKENS === */
+:root {
+    --bg-deep:    #0c0f0a;
+    --bg-mid:     #111a0d;
+    --green-dark: #1a3a1f;
+    --green-mid:  #2d5e35;
+    --green-moss: #4a7c54;
+    --green-sage: #7aab82;
+    --green-mist: #a8c9ac;
+    --cream:      #e8e2d4;
+    --amber:      #c9a05a;
+    --bark:       #5c3d2e;
+    --ease-expo:  cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-back:  cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* === SHARED REVEAL ANIMATIONS === */
+.reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s var(--ease-expo), transform 1s var(--ease-expo);
+}
+.reveal-left {
+    opacity: 0;
+    transform: translateX(-60px);
+    transition: opacity 0.9s var(--ease-expo), transform 0.9s var(--ease-expo);
+}
+.reveal-scale {
+    opacity: 0;
+    transform: scale(0.88);
+    transition: opacity 0.8s var(--ease-expo), transform 0.8s var(--ease-expo);
+}
+.slide.active .reveal, .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.slide.active .reveal-left, .slide.visible .reveal-left { opacity: 1; transform: translateX(0); }
+.slide.active .reveal-scale, .slide.visible .reveal-scale { opacity: 1; transform: scale(1); }
+
+.d1 { transition-delay: 0.1s; }
+.d2 { transition-delay: 0.3s; }
+.d3 { transition-delay: 0.55s; }
+.d4 { transition-delay: 0.8s; }
+.d5 { transition-delay: 1.05s; }
+
+/* === SLIDE TRANSITIONS === */
+.slide { transition: opacity 0.7s ease; }
+
+/* ===================================================
+   SLIDE 1 — TITLE: The Ancient Ones
+   =================================================== */
+#slide-1 {
+    background: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#slide-1 .bg-forest {
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 110%, rgba(42, 90, 50, 0.5) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 80%, rgba(26, 58, 31, 0.4) 0%, transparent 45%),
+        radial-gradient(ellipse at 80% 70%, rgba(18, 40, 22, 0.3) 0%, transparent 40%),
+        var(--bg-deep);
+    animation: bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse {
+    from { opacity: 0.8; }
+    to   { opacity: 1; }
+}
+
+/* SVG trees in title */
+#slide-1 .tree-svg-left {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 420px; height: 700px;
+    opacity: 0;
+    animation: treeRise 2s 0.3s var(--ease-expo) forwards;
+}
+#slide-1 .tree-svg-right {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 380px; height: 650px;
+    opacity: 0;
+    animation: treeRise 2s 0.6s var(--ease-expo) forwards;
+    transform-origin: bottom right;
+}
+@keyframes treeRise {
+    from { opacity: 0; transform: translateY(80px) scale(0.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#slide-1 .title-block {
+    position: relative; z-index: 2;
+    text-align: center;
+    max-width: 1000px;
+}
+#slide-1 .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    letter-spacing: 0.3em;
+    color: var(--green-sage);
+    text-transform: uppercase;
+    margin-bottom: 36px;
+}
+#slide-1 h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 168px;
+    line-height: 0.9;
+    color: var(--cream);
+    margin: 0 0 20px 0;
+    letter-spacing: -0.02em;
+}
+#slide-1 h1 em {
+    font-style: italic;
+    color: var(--green-mist);
+}
+#slide-1 .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 34px;
+    color: rgba(232, 226, 212, 0.55);
+    letter-spacing: 0.04em;
+    margin-top: 28px;
+}
+#slide-1 .thin-line {
+    width: 120px; height: 1px;
+    background: var(--green-moss);
+    margin: 32px auto;
+    opacity: 0;
+    animation: lineGrow 1.2s 1.2s ease forwards;
+}
+@keyframes lineGrow {
+    from { width: 0; opacity: 0; }
+    to   { width: 120px; opacity: 0.7; }
+}
+
+/* ===================================================
+   SLIDE 2 — ANATOMY OF A TREE
+   =================================================== */
+#slide-2 {
+    background: var(--bg-mid);
+    display: flex;
+    align-items: center;
+}
+#slide-2 .left-panel {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 680px;
+    background: var(--bg-deep);
+    border-right: 1px solid rgba(74, 124, 84, 0.2);
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 0 80px;
+}
+#slide-2 .slide-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--green-moss);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    margin-bottom: 48px;
+}
+#slide-2 h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 86px;
+    line-height: 1;
+    color: var(--cream);
+    margin: 0 0 40px 0;
+    letter-spacing: -0.01em;
+}
+#slide-2 .part-list {
+    list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 20px;
+}
+#slide-2 .part-list li {
+    display: flex; align-items: baseline; gap: 18px;
+}
+#slide-2 .part-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--green-moss);
+    min-width: 28px;
+}
+#slide-2 .part-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: var(--cream);
+    font-weight: 400;
+}
+#slide-2 .part-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: rgba(168, 201, 172, 0.6);
+}
+
+#slide-2 .right-panel {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    left: 680px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+}
+#slide-2 .tree-diagram {
+    width: 680px; height: 900px;
+}
+/* Animated tree SVG glow */
+#slide-2 .tree-glow {
+    filter: drop-shadow(0 0 20px rgba(122, 171, 130, 0.3));
+}
+#slide-2 .leaf-shimmer {
+    animation: leafSway 4s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
+}
+@keyframes leafSway {
+    from { transform: rotate(-2deg) scaleX(0.98); }
+    to   { transform: rotate(2deg) scaleX(1.02); }
+}
+
+/* ===================================================
+   SLIDE 3 — SPECIES SPOTLIGHT: OAK
+   =================================================== */
+#slide-3 {
+    background: #0e1209;
+    display: flex;
+    align-items: stretch;
+}
+#slide-3 .hero-band {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    width: 960px;
+    background:
+        radial-gradient(ellipse at 40% 60%, rgba(58, 95, 42, 0.35) 0%, transparent 65%),
+        linear-gradient(160deg, #0f1a0b 0%, #0c0f07 100%);
+    border-right: 1px solid rgba(74, 124, 84, 0.15);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#slide-3 .oak-silhouette {
+    position: absolute;
+    bottom: -20px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    opacity: 0.18;
+    filter: blur(1px);
+}
+#slide-3 .hero-text {
+    position: relative; z-index: 2;
+    padding: 0 100px;
+    text-align: center;
+}
+#slide-3 .species-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--amber);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: block;
+}
+#slide-3 .species-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 130px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 0.88;
+    margin: 0;
+    letter-spacing: -0.02em;
+}
+#slide-3 .species-latin {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 32px;
+    color: var(--green-sage);
+    margin-top: 24px;
+}
+
+#slide-3 .data-panel {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    left: 960px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 90px;
+    gap: 0;
+}
+#slide-3 .stat-row {
+    display: flex;
+    flex-direction: column;
+    padding: 44px 0;
+    border-bottom: 1px solid rgba(74, 124, 84, 0.15);
+}
+#slide-3 .stat-row:first-child { border-top: 1px solid rgba(74, 124, 84, 0.15); }
+#slide-3 .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    color: var(--green-moss);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+#slide-3 .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    color: var(--cream);
+    font-weight: 300;
+}
+#slide-3 .stat-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: rgba(168, 201, 172, 0.6);
+    margin-top: 4px;
+}
+
+/* ===================================================
+   SLIDE 4 — THE CARBON STORY
+   =================================================== */
+#slide-4 {
+    background: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#slide-4 .bg-rings {
+    position: absolute; inset: 0;
+    overflow: hidden;
+}
+#slide-4 .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(74, 124, 84, 0.12);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: ringPulse 6s ease-in-out infinite;
+}
+#slide-4 .ring:nth-child(1) { width: 400px; height: 400px; animation-delay: 0s; }
+#slide-4 .ring:nth-child(2) { width: 700px; height: 700px; animation-delay: 0.8s; }
+#slide-4 .ring:nth-child(3) { width: 1000px; height: 1000px; animation-delay: 1.6s; }
+#slide-4 .ring:nth-child(4) { width: 1350px; height: 1350px; animation-delay: 2.4s; }
+@keyframes ringPulse {
+    0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+    50%       { opacity: 0.7; transform: translate(-50%, -50%) scale(1.02); }
+}
+
+#slide-4 .content-grid {
+    position: relative; z-index: 2;
+    display: grid;
+    grid-template-columns: 560px 1fr;
+    grid-template-rows: auto auto;
+    gap: 0 120px;
+    width: 1500px;
+}
+#slide-4 .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--green-sage);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    grid-column: 1 / -1;
+}
+#slide-4 h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 96px;
+    color: var(--cream);
+    line-height: 0.95;
+    margin: 0;
+    letter-spacing: -0.01em;
+    grid-column: 1;
+    align-self: start;
+}
+#slide-4 .fact-cards {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-self: start;
+}
+#slide-4 .fact-card {
+    background: rgba(26, 58, 31, 0.35);
+    border: 1px solid rgba(74, 124, 84, 0.2);
+    border-radius: 4px;
+    padding: 40px 38px;
+}
+#slide-4 .fact-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    font-weight: 300;
+    color: var(--green-sage);
+    line-height: 1;
+    display: block;
+}
+#slide-4 .fact-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--green-moss);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-top: 6px;
+}
+#slide-4 .fact-desc {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    color: rgba(232, 226, 212, 0.7);
+    margin-top: 16px;
+    line-height: 1.4;
+}
+
+/* ===================================================
+   SLIDE 5 — CLOSING: GROW FORWARD
+   =================================================== */
+#slide-5 {
+    background: var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+#slide-5 .bg-gradient {
+    position: absolute; inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 100%, rgba(42, 90, 50, 0.6) 0%, transparent 60%),
+        radial-gradient(ellipse at 10% 50%, rgba(26, 58, 31, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 50%, rgba(18, 40, 22, 0.3) 0%, transparent 50%),
+        var(--bg-deep);
+}
+#slide-5 .forest-floor {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 400px;
+    background: linear-gradient(to top, rgba(10, 25, 12, 0.8) 0%, transparent 100%);
+}
+#slide-5 .close-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    max-width: 1100px;
+}
+#slide-5 .close-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    letter-spacing: 0.35em;
+    color: var(--green-moss);
+    text-transform: uppercase;
+    margin-bottom: 44px;
+}
+#slide-5 .close-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 88px;
+    line-height: 1.1;
+    color: var(--cream);
+    margin: 0 0 56px 0;
+    letter-spacing: -0.01em;
+}
+#slide-5 .close-quote em {
+    color: var(--green-mist);
+    font-style: normal;
+}
+#slide-5 .close-attr {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    color: rgba(168, 201, 172, 0.5);
+    letter-spacing: 0.15em;
+}
+#slide-5 .bottom-trees {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 380px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 100px;
+}
+#slide-5 .btree {
+    opacity: 0;
+    transform: translateY(30px);
+}
+.slide.active #slide-5 .btree, .slide.visible #slide-5 .btree { /* won't work nested - use JS */ }
+
+/* === NAVIGATION CONTROLS === */
+.deck-controls {
+    display: flex; gap: 16px; align-items: center;
+}
+.deck-btn {
+    background: rgba(26, 58, 31, 0.6);
+    border: 1px solid rgba(74, 124, 84, 0.4);
+    color: var(--green-mist);
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(8px);
+}
+.deck-btn:hover {
+    background: rgba(42, 90, 50, 0.7);
+    border-color: var(--green-sage);
+    color: var(--cream);
+}
+.slide-counter {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: rgba(122, 171, 130, 0.5);
+    letter-spacing: 0.1em;
+    min-width: 52px;
+    text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+  <div class="deck-stage" id="stage">
+
+    <!-- ==================== SLIDE 1: TITLE ==================== -->
+    <div class="slide active" id="slide-1">
+      <div class="bg-forest"></div>
+
+      <!-- Left tree silhouette -->
+      <svg class="tree-svg-left" viewBox="0 0 420 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- trunk -->
+        <rect x="185" y="480" width="50" height="220" rx="8" fill="#2d1f15" opacity="0.9"/>
+        <rect x="196" y="440" width="28" height="60" rx="6" fill="#3a2619" opacity="0.8"/>
+        <!-- main canopy layers -->
+        <ellipse cx="210" cy="370" rx="160" ry="140" fill="#1a3a1f" opacity="0.85"/>
+        <ellipse cx="175" cy="280" rx="120" ry="100" fill="#1f4525" opacity="0.9"/>
+        <ellipse cx="245" cy="260" rx="110" ry="95" fill="#1a3a1f" opacity="0.8"/>
+        <ellipse cx="210" cy="200" rx="130" ry="110" fill="#224d28" opacity="0.9"/>
+        <ellipse cx="185" cy="130" rx="95" ry="85" fill="#1a3a1f" opacity="0.85"/>
+        <ellipse cx="230" cy="110" rx="85" ry="75" fill="#244e2a" opacity="0.8"/>
+        <ellipse cx="208" cy="70" rx="70" ry="65" fill="#1d4022" opacity="0.9"/>
+        <!-- highlight edges -->
+        <ellipse cx="155" cy="185" rx="60" ry="50" fill="#2d5e35" opacity="0.4"/>
+        <ellipse cx="260" cy="195" rx="55" ry="45" fill="#2d5e35" opacity="0.3"/>
+      </svg>
+
+      <!-- Right tree silhouette (narrower/conifer style) -->
+      <svg class="tree-svg-right" viewBox="0 0 380 650" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="170" y="430" width="40" height="220" rx="6" fill="#2d1f15" opacity="0.85"/>
+        <polygon points="190,0 340,300 40,300" fill="#162a1a" opacity="0.9"/>
+        <polygon points="190,60 310,320 70,320" fill="#1a3320" opacity="0.85"/>
+        <polygon points="190,130 295,360 85,360" fill="#1f3d26" opacity="0.9"/>
+        <polygon points="190,200 280,400 100,400" fill="#1a3320" opacity="0.85"/>
+        <polygon points="190,270 265,430 115,430" fill="#203d27" opacity="0.9"/>
+        <!-- light edge -->
+        <polygon points="190,0 340,300 250,300" fill="#2d5e35" opacity="0.18"/>
+      </svg>
+
+      <!-- Center title block -->
+      <div class="title-block">
+        <p class="eyebrow reveal d1">A Visual Journey</p>
+        <h1 class="reveal d2">The <em>Ancient</em><br>Ones</h1>
+        <div class="thin-line"></div>
+        <p class="subtitle reveal d3">Trees of the World — Their Lives, Their Secrets</p>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 2: ANATOMY ==================== -->
+    <div class="slide" id="slide-2">
+      <div class="left-panel">
+        <span class="slide-label reveal-left d1">02 — Structure</span>
+        <h2 class="reveal-left d2">Anatomy<br>of a<br>Tree</h2>
+        <ul class="part-list">
+          <li class="reveal d2">
+            <span class="part-num">01</span>
+            <div>
+              <div class="part-name">Crown</div>
+              <div class="part-desc">The living canopy</div>
+            </div>
+          </li>
+          <li class="reveal d3">
+            <span class="part-num">02</span>
+            <div>
+              <div class="part-name">Cambium</div>
+              <div class="part-desc">Growth layer beneath bark</div>
+            </div>
+          </li>
+          <li class="reveal d3">
+            <span class="part-num">03</span>
+            <div>
+              <div class="part-name">Heartwood</div>
+              <div class="part-desc">Dense structural core</div>
+            </div>
+          </li>
+          <li class="reveal d4">
+            <span class="part-num">04</span>
+            <div>
+              <div class="part-name">Root System</div>
+              <div class="part-desc">Extends 2–3× the canopy</div>
+            </div>
+          </li>
+          <li class="reveal d4">
+            <span class="part-num">05</span>
+            <div>
+              <div class="part-name">Mycorrhizae</div>
+              <div class="part-desc">Fungal network partners</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="right-panel">
+        <!-- Detailed tree anatomy SVG -->
+        <svg class="tree-diagram tree-glow" viewBox="0 0 680 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- ROOT SYSTEM -->
+          <g opacity="0.7">
+            <line x1="340" y1="780" x2="180" y2="850" stroke="#3a2619" stroke-width="12" stroke-linecap="round"/>
+            <line x1="340" y1="780" x2="500" y2="860" stroke="#3a2619" stroke-width="10" stroke-linecap="round"/>
+            <line x1="180" y1="850" x2="80" y2="890" stroke="#3a2619" stroke-width="7" stroke-linecap="round"/>
+            <line x1="500" y1="860" x2="600" y2="895" stroke="#3a2619" stroke-width="7" stroke-linecap="round"/>
+            <line x1="340" y1="800" x2="340" y2="880" stroke="#3a2619" stroke-width="8" stroke-linecap="round"/>
+            <line x1="240" y1="820" x2="140" y2="870" stroke="#2d1f15" stroke-width="5" stroke-linecap="round"/>
+            <line x1="440" y1="825" x2="540" y2="875" stroke="#2d1f15" stroke-width="5" stroke-linecap="round"/>
+            <!-- mycorrhizae dots -->
+            <circle cx="82" cy="890" r="6" fill="#4a7c54" opacity="0.6"/>
+            <circle cx="600" cy="895" r="5" fill="#4a7c54" opacity="0.6"/>
+            <circle cx="140" cy="870" r="4" fill="#4a7c54" opacity="0.5"/>
+            <circle cx="540" cy="875" r="4" fill="#4a7c54" opacity="0.5"/>
+          </g>
+          <!-- TRUNK -->
+          <rect x="302" y="500" width="76" height="290" rx="10" fill="#2d1f15"/>
+          <rect x="316" y="500" width="20" height="290" rx="4" fill="#3a2619" opacity="0.5"/>
+          <!-- BARK TEXTURE lines -->
+          <line x1="308" y1="540" x2="372" y2="545" stroke="#4a3020" stroke-width="1.5" opacity="0.5"/>
+          <line x1="306" y1="580" x2="374" y2="572" stroke="#4a3020" stroke-width="1.5" opacity="0.4"/>
+          <line x1="308" y1="620" x2="370" y2="628" stroke="#4a3020" stroke-width="1.5" opacity="0.5"/>
+          <line x1="304" y1="660" x2="376" y2="655" stroke="#4a3020" stroke-width="1.5" opacity="0.4"/>
+          <line x1="306" y1="700" x2="374" y2="706" stroke="#4a3020" stroke-width="1.5" opacity="0.5"/>
+          <!-- BRANCHES -->
+          <line x1="340" y1="510" x2="200" y2="400" stroke="#2d1f15" stroke-width="22" stroke-linecap="round"/>
+          <line x1="340" y1="510" x2="480" y2="395" stroke="#2d1f15" stroke-width="20" stroke-linecap="round"/>
+          <line x1="340" y1="520" x2="340" y2="350" stroke="#2d1f15" stroke-width="18" stroke-linecap="round"/>
+          <line x1="200" y1="400" x2="120" y2="310" stroke="#2d1f15" stroke-width="14" stroke-linecap="round"/>
+          <line x1="200" y1="400" x2="240" y2="300" stroke="#2d1f15" stroke-width="12" stroke-linecap="round"/>
+          <line x1="480" y1="395" x2="560" y2="305" stroke="#2d1f15" stroke-width="14" stroke-linecap="round"/>
+          <line x1="480" y1="395" x2="440" y2="290" stroke="#2d1f15" stroke-width="11" stroke-linecap="round"/>
+          <line x1="340" y1="350" x2="290" y2="240" stroke="#2d1f15" stroke-width="10" stroke-linecap="round"/>
+          <line x1="340" y1="350" x2="390" y2="230" stroke="#2d1f15" stroke-width="9" stroke-linecap="round"/>
+          <!-- CANOPY LAYERS (back to front) -->
+          <ellipse cx="340" cy="280" rx="220" ry="180" fill="#1a3a1f" class="leaf-shimmer"/>
+          <ellipse cx="200" cy="300" rx="140" ry="110" fill="#1f4525" opacity="0.9"/>
+          <ellipse cx="470" cy="295" rx="130" ry="105" fill="#1a3a1f" opacity="0.9"/>
+          <ellipse cx="340" cy="200" rx="170" ry="140" fill="#224d28"/>
+          <ellipse cx="250" cy="180" rx="110" ry="95" fill="#1f4525" opacity="0.85"/>
+          <ellipse cx="420" cy="175" rx="100" ry="88" fill="#1a3a1f" opacity="0.85"/>
+          <ellipse cx="340" cy="120" rx="130" ry="110" fill="#244e2a"/>
+          <ellipse cx="300" cy="90" rx="90" ry="80" fill="#1d4022"/>
+          <ellipse cx="380" cy="85" rx="80" ry="72" fill="#224d28" opacity="0.9"/>
+          <!-- highlight/sheen -->
+          <ellipse cx="260" cy="140" rx="70" ry="55" fill="#2d5e35" opacity="0.35"/>
+          <ellipse cx="220" cy="270" rx="60" ry="48" fill="#3a7545" opacity="0.25"/>
+
+          <!-- ANNOTATION DOTS + LINES -->
+          <!-- Crown -->
+          <circle cx="340" cy="60" r="8" fill="#7aab82" opacity="0.8"/>
+          <line x1="340" y1="60" x2="580" y2="30" stroke="#4a7c54" stroke-width="1" stroke-dasharray="6,4" opacity="0.5"/>
+          <!-- Cambium -->
+          <circle cx="372" cy="540" r="6" fill="#7aab82" opacity="0.7"/>
+          <line x1="372" y1="540" x2="580" y2="520" stroke="#4a7c54" stroke-width="1" stroke-dasharray="6,4" opacity="0.4"/>
+          <!-- Heartwood -->
+          <circle cx="340" cy="650" r="6" fill="#c9a05a" opacity="0.7"/>
+          <line x1="340" y1="650" x2="100" y2="670" stroke="#c9a05a" stroke-width="1" stroke-dasharray="6,4" opacity="0.4"/>
+          <!-- Root -->
+          <circle cx="180" cy="850" r="6" fill="#4a7c54" opacity="0.7"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 3: OAK SPECIES ==================== -->
+    <div class="slide" id="slide-3">
+      <div class="hero-band">
+        <!-- Big oak silhouette background -->
+        <svg class="oak-silhouette" viewBox="0 0 800 900" fill="none">
+          <rect x="360" y="580" width="80" height="320" rx="12" fill="#1a3a1f"/>
+          <ellipse cx="400" cy="420" rx="310" ry="280" fill="#1a3a1f"/>
+          <ellipse cx="280" cy="340" rx="200" ry="170" fill="#1f4525"/>
+          <ellipse cx="510" cy="330" rx="190" ry="160" fill="#1a3a1f"/>
+          <ellipse cx="400" cy="250" rx="230" ry="200" fill="#224d28"/>
+          <ellipse cx="340" cy="160" rx="160" ry="140" fill="#1d4022"/>
+          <ellipse cx="450" cy="155" rx="145" ry="128" fill="#1a3a1f"/>
+          <ellipse cx="400" cy="90" rx="120" ry="100" fill="#203d27"/>
+        </svg>
+        <div class="hero-text">
+          <span class="species-tag reveal d1">Species Spotlight</span>
+          <h2 class="species-name reveal d2">English<br>Oak</h2>
+          <p class="species-latin reveal d3">Quercus robur</p>
+        </div>
+      </div>
+
+      <div class="data-panel">
+        <div class="stat-row reveal d1">
+          <span class="stat-label">Lifespan</span>
+          <span class="stat-value">500 – 1,000 years</span>
+          <span class="stat-note">Some specimens exceed 1,500 years</span>
+        </div>
+        <div class="stat-row reveal d2">
+          <span class="stat-label">Height</span>
+          <span class="stat-value">Up to 40 metres</span>
+          <span class="stat-note">Canopy spread rivals its height</span>
+        </div>
+        <div class="stat-row reveal d3">
+          <span class="stat-label">Biodiversity</span>
+          <span class="stat-value">280+ species</span>
+          <span class="stat-note">Insects, lichens, birds, mammals</span>
+        </div>
+        <div class="stat-row reveal d4">
+          <span class="stat-label">Acorn yield</span>
+          <span class="stat-value">~20,000 / year</span>
+          <span class="stat-note">From age 40 onwards</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 4: CARBON ==================== -->
+    <div class="slide" id="slide-4">
+      <div class="bg-rings">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+      </div>
+
+      <div class="content-grid" style="align-items:start; padding-top:180px; margin:0 auto;">
+        <span class="section-label reveal d1">03 — Climate</span>
+        <h2 class="reveal d2">Trees &<br>Carbon</h2>
+        <div class="fact-cards">
+          <div class="fact-card reveal-scale d2">
+            <span class="fact-number">48</span>
+            <span class="fact-unit">lbs CO₂ / year</span>
+            <p class="fact-desc">Absorbed by a mature tree annually</p>
+          </div>
+          <div class="fact-card reveal-scale d3">
+            <span class="fact-number">3.04T</span>
+            <span class="fact-unit">billion trees</span>
+            <p class="fact-desc">Earth's current tree population</p>
+          </div>
+          <div class="fact-card reveal-scale d3">
+            <span class="fact-number">46%</span>
+            <span class="fact-unit">carbon by mass</span>
+            <p class="fact-desc">Dry wood is nearly half carbon</p>
+          </div>
+          <div class="fact-card reveal-scale d4">
+            <span class="fact-number">1.2T</span>
+            <span class="fact-unit">more trees needed</span>
+            <p class="fact-desc">Estimated to offset current emissions</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SLIDE 5: CLOSING ==================== -->
+    <div class="slide" id="slide-5">
+      <div class="bg-gradient"></div>
+      <div class="forest-floor"></div>
+
+      <!-- Bottom tree row -->
+      <div class="bottom-trees">
+        <svg id="bt1" width="160" height="320" viewBox="0 0 160 320" fill="none">
+          <rect x="70" y="220" width="20" height="100" rx="4" fill="#2d1f15" opacity="0.7"/>
+          <polygon points="80,0 155,160 5,160" fill="#162a1a" opacity="0.8"/>
+          <polygon points="80,40 145,190 15,190" fill="#1a3320" opacity="0.8"/>
+          <polygon points="80,90 135,220 25,220" fill="#1f3d26" opacity="0.85"/>
+        </svg>
+        <svg id="bt2" width="240" height="400" viewBox="0 0 240 400" fill="none">
+          <rect x="104" y="280" width="32" height="120" rx="5" fill="#2d1f15" opacity="0.8"/>
+          <ellipse cx="120" cy="180" rx="100" ry="90" fill="#1a3a1f" opacity="0.85"/>
+          <ellipse cx="90" cy="130" rx="75" ry="65" fill="#1f4525" opacity="0.9"/>
+          <ellipse cx="148" cy="125" rx="70" ry="62" fill="#1a3a1f" opacity="0.85"/>
+          <ellipse cx="120" cy="75" rx="82" ry="72" fill="#224d28" opacity="0.9"/>
+          <ellipse cx="120" cy="30" rx="60" ry="52" fill="#1d4022" opacity="0.9"/>
+        </svg>
+        <svg id="bt3" width="200" height="360" viewBox="0 0 200 360" fill="none">
+          <rect x="88" y="250" width="24" height="110" rx="4" fill="#2d1f15" opacity="0.75"/>
+          <polygon points="100,0 190,200 10,200" fill="#162a1a" opacity="0.85"/>
+          <polygon points="100,50 178,230 22,230" fill="#1a3320" opacity="0.85"/>
+          <polygon points="100,110 165,260 35,260" fill="#1f3d26" opacity="0.9"/>
+        </svg>
+        <svg id="bt4" width="280" height="450" viewBox="0 0 280 450" fill="none">
+          <rect x="122" y="300" width="36" height="150" rx="6" fill="#2d1f15" opacity="0.85"/>
+          <ellipse cx="140" cy="200" rx="120" ry="105" fill="#1a3a1f" opacity="0.85"/>
+          <ellipse cx="105" cy="145" rx="90" ry="78" fill="#1f4525" opacity="0.9"/>
+          <ellipse cx="172" cy="140" rx="85" ry="74" fill="#1a3a1f" opacity="0.85"/>
+          <ellipse cx="140" cy="85" rx="98" ry="86" fill="#244e2a" opacity="0.9"/>
+          <ellipse cx="140" cy="32" rx="72" ry="63" fill="#1d4022" opacity="0.9"/>
+        </svg>
+        <svg id="bt5" width="170" height="330" viewBox="0 0 170 330" fill="none">
+          <rect x="74" y="230" width="22" height="100" rx="4" fill="#2d1f15" opacity="0.7"/>
+          <polygon points="85,0 165,175 5,175" fill="#162a1a" opacity="0.8"/>
+          <polygon points="85,45 155,205 15,205" fill="#1a3320" opacity="0.8"/>
+          <polygon points="85,95 145,230 25,230" fill="#1f3d26" opacity="0.85"/>
+        </svg>
+      </div>
+
+      <div class="close-content">
+        <p class="close-eyebrow reveal d1">Until Next Time</p>
+        <blockquote class="close-quote reveal d2">
+          "The clearest way into the <em>Universe</em><br>is through a forest wilderness."
+        </blockquote>
+        <p class="close-attr reveal d3">— John Muir</p>
+      </div>
+    </div>
+
+  </div><!-- /deck-stage -->
+</div><!-- /deck-viewport -->
+
+<!-- Navigation Controls -->
+<div class="deck-controls">
+  <button class="deck-btn" id="prevBtn" onclick="changeSlide(-1)" title="Previous">←</button>
+  <span class="slide-counter" id="slideCounter">1 / 5</span>
+  <button class="deck-btn" id="nextBtn" onclick="changeSlide(1)" title="Next">→</button>
+</div>
+
+<script>
+/* === STAGE SCALING === */
+function scaleStage() {
+    const stage = document.getElementById('stage');
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const scaleX = vw / 1920;
+    const scaleY = vh / 1080;
+    const scale = Math.min(scaleX, scaleY);
+    const x = (vw - 1920 * scale) / 2;
+    const y = (vh - 1080 * scale) / 2;
+    stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+}
+scaleStage();
+window.addEventListener('resize', scaleStage);
+
+/* === SLIDE MANAGEMENT === */
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+
+function showSlide(idx) {
+    slides[current].classList.remove('active');
+    current = (idx + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.getElementById('slideCounter').textContent = `${current + 1} / ${slides.length}`;
+    // Animate closing slide trees
+    if (current === 4) animateBottomTrees();
+}
+
+function changeSlide(dir) { showSlide(current + dir); }
+
+/* === KEYBOARD NAVIGATION === */
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') changeSlide(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+});
+
+/* === TOUCH / SWIPE === */
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) changeSlide(dx < 0 ? 1 : -1);
+});
+
+/* === BOTTOM TREES ANIMATION (slide 5) === */
+function animateBottomTrees() {
+    const trees = ['bt1','bt2','bt3','bt4','bt5'];
+    trees.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(40px)';
+        el.style.transition = 'none';
+        setTimeout(() => {
+            el.style.transition = `opacity 1.2s cubic-bezier(0.19,1,0.22,1) ${i*0.15}s, transform 1.2s cubic-bezier(0.19,1,0.22,1) ${i*0.15}s`;
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        }, 50);
+    });
+}
+</script>
+
+</body>
+</html>
