@@ -3,484 +3,1040 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bridge Professionals — Executive Recruitment & Talent Advisory</title>
+  <title>Bridge Professionals Australia — Ben Kingham</title>
+  <meta name="description" content="Expert bridge tuition in Melbourne with Ben Kingham. Beginner to advanced lessons, private coaching, club sessions, and online tuition." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #FAFAF9;
+      --bg-alt:   #F4F4F2;
+      --text:     #111111;
+      --muted:    #6B7280;
+      --border:   #E4E4E2;
+      --accent:   #111111;
+      --white:    #FFFFFF;
+      --serif:    'Playfair Display', Georgia, serif;
+      --sans:     'Inter', system-ui, sans-serif;
+      --ease:     cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-weight: 400;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 clamp(1.5rem, 5vw, 4rem);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 250, 249, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+    }
+    nav.scrolled { border-bottom-color: var(--border); }
+
+    .nav-brand {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .nav-brand span { color: var(--muted); font-weight: 400; }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--white);
+      background: var(--text);
+      padding: 0.5rem 1.25rem;
+      border-radius: 2rem;
+      transition: opacity 0.2s, transform 0.2s var(--ease);
+    }
+    .nav-cta:hover { opacity: 0.8; transform: translateY(-1px); }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--text);
+      transition: transform 0.3s var(--ease), opacity 0.3s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 64px 0 0;
+      background: var(--bg);
+      z-index: 99;
+      padding: 2rem clamp(1.5rem, 5vw, 4rem);
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 1.4rem;
+      font-family: var(--serif);
+      text-decoration: none;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+    .mobile-menu .m-cta {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+      background: var(--text);
+      padding: 0.9rem 1.5rem;
+      border-radius: 2rem;
+      text-align: center;
+      border: none;
+    }
+
+    /* ── HERO ────────────────────────────────────────── */
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 8rem clamp(1.5rem, 5vw, 4rem) 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .hero-suit {
+      position: absolute;
+      font-size: clamp(8rem, 20vw, 20rem);
+      line-height: 1;
+      opacity: 0.04;
+      user-select: none;
+      font-family: var(--serif);
+      animation: float 12s ease-in-out infinite;
+    }
+    .hero-suit:nth-child(1) { top: 5%; right: -2%; animation-delay: 0s; }
+    .hero-suit:nth-child(2) { bottom: 10%; left: -2%; animation-delay: -4s; font-size: clamp(5rem, 14vw, 14rem); }
+    .hero-suit:nth-child(3) { top: 40%; right: 20%; animation-delay: -8s; font-size: clamp(3rem, 8vw, 8rem); }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-4deg); }
+      50%       { transform: translateY(-24px) rotate(4deg); }
+    }
+
+    .hero-inner {
+      max-width: 860px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 0.7s var(--ease) 0.1s forwards;
+    }
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 7vw, 6.5rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.8s var(--ease) 0.25s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s var(--ease) 0.4s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s var(--ease) 0.55s forwards;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--white);
+      background: var(--text);
+      padding: 0.875rem 2rem;
+      border-radius: 2rem;
+      transition: opacity 0.2s, transform 0.25s var(--ease), box-shadow 0.25s;
+    }
+    .btn-primary:hover {
+      opacity: 0.85;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.875rem 2rem;
+      border-radius: 2rem;
+      transition: border-color 0.2s, transform 0.25s var(--ease), background 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--text);
+      background: var(--bg-alt);
+      transform: translateY(-2px);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s var(--ease) 1.1s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--border), transparent);
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0%, 100% { transform: scaleY(1); opacity: 1; }
+      50%       { transform: scaleY(0.4); opacity: 0.4; }
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTIONS ────────────────────────────────────── */
+    section { padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 5vw, 4rem); }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-label::after {
+      content: '';
+      display: block;
+      flex: 1;
+      max-width: 2rem;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 540px;
+      line-height: 1.8;
+    }
+
+    /* ── ABOUT ───────────────────────────────────────── */
+    #about { background: var(--bg); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 5vw, 6rem);
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .about-visual {
+      position: relative;
+      aspect-ratio: 4/5;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--bg-alt);
+    }
+    .about-visual-inner {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0.75rem;
+      padding: 0.75rem;
+    }
+    .about-card {
+      border-radius: 3px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 1rem;
+      transition: transform 0.4s var(--ease);
+    }
+    .about-card:hover { transform: scale(1.02); }
+    .about-card-suit {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+    .about-card-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+    }
+    .suit-red { color: #C0392B; }
+    .about-text { max-width: 480px; }
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 2.5rem;
+    }
+    .stat {
+      background: var(--white);
+      padding: 1.25rem 1.5rem;
+    }
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── LESSONS ─────────────────────────────────────── */
+    #lessons { background: var(--bg-alt); }
+    .lessons-header {
+      max-width: 1100px;
+      margin: 0 auto 3.5rem;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .lesson-card {
+      background: var(--white);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: background 0.25s;
+      cursor: default;
+    }
+    .lesson-card:hover { background: var(--bg); }
+    .lesson-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+    .lesson-title {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .lesson-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .lesson-tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      padding: 0.2rem 0.65rem;
+      margin-top: auto;
+      align-self: flex-start;
+    }
+
+    /* ── HOW IT WORKS ────────────────────────────────── */
+    #how { background: var(--bg); }
+    .how-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .how-header { margin-bottom: 3.5rem; }
+    .how-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .how-step {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      gap: 1.5rem;
+      padding: 2rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .how-step:first-child { border-top: 1px solid var(--border); }
+    .step-num {
+      font-family: var(--serif);
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--muted);
+      padding-top: 0.15rem;
+      opacity: 0.6;
+    }
+    .step-body h3 {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 500;
+      margin-bottom: 0.4rem;
+    }
+    .step-body p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 480px;
+    }
+    .how-step::after {
+      content: '';
+      position: absolute;
+      left: 1.35rem;
+      top: 3.2rem;
+      width: 1px;
+      height: calc(100% - 1rem);
+      background: var(--border);
+    }
+    .how-step:last-child::after { display: none; }
+
+    /* ── CONTACT ─────────────────────────────────────── */
+    #contact {
+      background: var(--text);
+      color: var(--white);
+    }
+    #contact .section-label { color: rgba(255,255,255,0.4); }
+    #contact .section-label::after { background: rgba(255,255,255,0.15); }
+    #contact .section-title { color: var(--white); }
+    #contact .section-sub { color: rgba(255,255,255,0.55); }
+    .contact-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 5vw, 6rem);
+      align-items: center;
+    }
+    .contact-details {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .contact-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .contact-item-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+    .contact-item-val {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.85);
+    }
+    .contact-item-val a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      transition: border-color 0.2s;
+    }
+    .contact-item-val a:hover { border-color: rgba(255,255,255,0.6); }
+
+    .contact-form-wrapper {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 2.5rem;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+    .form-group label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 4px;
+      padding: 0.75rem 1rem;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: var(--white);
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+      appearance: none;
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(255,255,255,0.25); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: rgba(255,255,255,0.4); }
+    .form-group select option { background: #1a1a1a; color: var(--white); }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+
+    .form-submit {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--white);
+      color: var(--text);
+      border: none;
+      border-radius: 2rem;
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.25s var(--ease);
+      margin-top: 0.5rem;
+    }
+    .form-submit:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: var(--text);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 2rem clamp(1.5rem, 5vw, 4rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-brand {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.5);
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.25);
+    }
+    .footer-suits {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.4rem;
+      user-select: none;
+    }
+
+    /* ── REVEAL ANIMATION ────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+    .reveal-d5 { transition-delay: 0.5s; }
+    .reveal-d6 { transition-delay: 0.6s; }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 768px) {
+      .nav-links, .nav-cta { display: none; }
+      .nav-hamburger { display: flex; }
+
+      .about-grid { grid-template-columns: 1fr; }
+      .about-visual { aspect-ratio: 16/9; max-height: 260px; }
+      .about-text { max-width: 100%; }
+
+      .lessons-grid { grid-template-columns: 1fr; }
+      .lessons-header { flex-direction: column; align-items: flex-start; }
+
+      .contact-inner { grid-template-columns: 1fr; }
+
+      footer { justify-content: center; text-align: center; }
+      .footer-suits { order: -1; width: 100%; }
+    }
+
+    @media (max-width: 540px) {
+      .about-stats { grid-template-columns: 1fr 1fr; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .contact-form-wrapper { padding: 1.5rem; }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- NAV -->
-  <header class="nav" id="nav">
-    <div class="container nav__inner">
-      <a href="#" class="logo">
-        <span class="logo__bridge">Bridge</span><span class="logo__pro">Professionals</span>
-      </a>
-      <nav class="nav__links">
-        <a href="#services">Services</a>
-        <a href="#about">About</a>
-        <a href="#sectors">Sectors</a>
-        <a href="#process">Our Process</a>
-        <a href="#contact" class="btn btn--outline btn--sm">Get in Touch</a>
-      </nav>
-      <button class="hamburger" id="hamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </header>
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-brand">Bridge Professionals <span>Australia</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#lessons">Lessons</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Book a lesson</a>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
 
-  <!-- MOBILE NAV -->
-  <div class="mobile-nav" id="mobileNav">
-    <a href="#services" onclick="closeMobile()">Services</a>
-    <a href="#about" onclick="closeMobile()">About</a>
-    <a href="#sectors" onclick="closeMobile()">Sectors</a>
-    <a href="#process" onclick="closeMobile()">Our Process</a>
-    <a href="#contact" onclick="closeMobile()">Get in Touch</a>
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about"   onclick="closeMobileMenu()">About</a>
+  <a href="#lessons" onclick="closeMobileMenu()">Lessons</a>
+  <a href="#how"     onclick="closeMobileMenu()">How It Works</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+  <a href="#contact" class="m-cta" onclick="closeMobileMenu()">Book a Lesson</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="hero-suit">&#9824;</div>
+    <div class="hero-suit suit-red">&#9829;</div>
+    <div class="hero-suit suit-red">&#9830;</div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Bridge Professionals Australia</div>
+    <h1 class="hero-title">
+      The art of bridge,<br><em>masterfully taught.</em>
+    </h1>
+    <p class="hero-sub">
+      Private tuition, club sessions, and online coaching with Ben Kingham &mdash; Melbourne&rsquo;s dedicated bridge teacher for every level.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Book a Lesson</a>
+      <a href="#lessons" class="btn-secondary">Explore Lessons</a>
+    </div>
+  </div>
+  <div class="hero-scroll" aria-hidden="true">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-visual-inner">
+        <div class="about-card">
+          <div class="about-card-suit">&#9824;</div>
+          <div class="about-card-label">Bidding</div>
+        </div>
+        <div class="about-card">
+          <div class="about-card-suit suit-red">&#9829;</div>
+          <div class="about-card-label">Declarer Play</div>
+        </div>
+        <div class="about-card">
+          <div class="about-card-suit suit-red">&#9830;</div>
+          <div class="about-card-label">Defence</div>
+        </div>
+        <div class="about-card">
+          <div class="about-card-suit">&#9827;</div>
+          <div class="about-card-label">Card Reading</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-text">
+      <div class="section-label reveal">About Ben</div>
+      <h2 class="section-title reveal reveal-d1">Teaching bridge with clarity and purpose.</h2>
+      <p class="section-sub reveal reveal-d2">
+        Ben Kingham brings a thoughtful, student-centred approach to bridge teaching. Whether you&rsquo;re picking up a card for the first time or preparing for competitive play, lessons are tailored to your pace, your goals, and your game.
+      </p>
+      <p class="section-sub reveal reveal-d3" style="margin-top: 1rem;">
+        Based in Melbourne, Ben teaches at bridge clubs across the city and at students&rsquo; homes &mdash; wherever learning feels most comfortable for you.
+      </p>
+      <div class="about-stats reveal reveal-d4">
+        <div class="stat">
+          <div class="stat-num">All</div>
+          <div class="stat-label">Skill levels welcome</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">Flex</div>
+          <div class="stat-label">Online &amp; in-person</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">Melb.</div>
+          <div class="stat-label">Based in Melbourne</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">1&ndash;1</div>
+          <div class="stat-label">Personalised approach</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section id="lessons">
+  <div class="lessons-header">
+    <div>
+      <div class="section-label reveal">What&rsquo;s on offer</div>
+      <h2 class="section-title reveal reveal-d1">Lessons for every<br>stage of the game.</h2>
+    </div>
+    <a href="#contact" class="btn-primary reveal reveal-d2">Enquire Now</a>
   </div>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero__bg">
-      <div class="hero__gradient"></div>
-      <div class="hero__grid"></div>
+  <div class="lessons-grid">
+    <div class="lesson-card reveal">
+      <div class="lesson-icon">&#127183;</div>
+      <div class="lesson-title">Beginner Groups</div>
+      <div class="lesson-desc">Start from scratch in a welcoming group environment. Learn the fundamentals of bidding, play, and strategy &mdash; no experience needed.</div>
+      <div class="lesson-tag">Group &middot; All ages</div>
     </div>
-    <div class="container hero__content">
-      <div class="hero__badge">
-        <span class="badge__dot"></span>
-        Executive Search &amp; Talent Advisory · Australia
+    <div class="lesson-card reveal reveal-d1">
+      <div class="lesson-icon">&#9823;</div>
+      <div class="lesson-title">Private 1-on-1</div>
+      <div class="lesson-desc">Intensive individual coaching tailored exactly to your needs. Move at your pace, focus on your weaknesses, and see rapid improvement.</div>
+      <div class="lesson-tag">Individual &middot; All levels</div>
+    </div>
+    <div class="lesson-card reveal reveal-d2">
+      <div class="lesson-icon">&#128187;</div>
+      <div class="lesson-title">Online Lessons</div>
+      <div class="lesson-desc">Learn bridge from anywhere in Australia. Online sessions use screen sharing and bridge software for a fully interactive experience.</div>
+      <div class="lesson-tag">Remote &middot; Flexible schedule</div>
+    </div>
+    <div class="lesson-card reveal reveal-d3">
+      <div class="lesson-icon">&#127942;</div>
+      <div class="lesson-title">Tournament Coaching</div>
+      <div class="lesson-desc">Sharpen your competitive edge with targeted coaching on system building, conventions, partnership agreements, and match strategy.</div>
+      <div class="lesson-tag">Advanced &middot; Pairs &amp; teams</div>
+    </div>
+    <div class="lesson-card reveal reveal-d4">
+      <div class="lesson-icon">&#127963;</div>
+      <div class="lesson-title">Club Group Sessions</div>
+      <div class="lesson-desc">Ben teaches at clubs throughout Melbourne &mdash; a great way to learn alongside your club community with structured, progressive lessons.</div>
+      <div class="lesson-tag">Club &middot; Weekly sessions</div>
+    </div>
+    <div class="lesson-card reveal reveal-d5">
+      <div class="lesson-icon">&#127968;</div>
+      <div class="lesson-title">In-Home Tuition</div>
+      <div class="lesson-desc">Prefer learning in the comfort of your own home? Ben travels to you. Ideal for groups of friends or family who want to learn together.</div>
+      <div class="lesson-tag">Private &middot; Melbourne area</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="how-inner">
+    <div class="how-header">
+      <div class="section-label reveal">The process</div>
+      <h2 class="section-title reveal reveal-d1">Getting started<br>is straightforward.</h2>
+    </div>
+    <div class="how-steps">
+      <div class="how-step reveal">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h3>Get in touch</h3>
+          <p>Send Ben an email with a little about your background and what you&rsquo;re hoping to learn. There&rsquo;s no commitment &mdash; just a conversation to find out what suits you best.</p>
+        </div>
       </div>
-      <h1 class="hero__heading">
-        We <em>bridge</em> exceptional<br />talent with leading<br />organisations.
-      </h1>
-      <p class="hero__sub">
-        Specialist executive recruitment across finance, legal, technology, and
-        professional services — connecting Australia's most ambitious businesses
-        with the leaders who will define their future.
+      <div class="how-step reveal reveal-d1">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h3>Plan your lesson</h3>
+          <p>Ben will suggest the right format &mdash; group or private, club or online &mdash; and schedule a time that works for you. Lessons are designed around your goals from the very start.</p>
+        </div>
+      </div>
+      <div class="how-step reveal reveal-d2">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h3>Start playing better bridge</h3>
+          <p>Enjoy structured, engaging lessons with real results. Many students find their game improving within just a few sessions &mdash; and bridge becoming genuinely enjoyable.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div>
+      <div class="section-label reveal">Get in touch</div>
+      <h2 class="section-title reveal reveal-d1">Ready to learn<br>bridge?</h2>
+      <p class="section-sub reveal reveal-d2">
+        Send Ben an email and he&rsquo;ll be in touch to discuss lessons, availability, and what approach will work best for you.
       </p>
-      <div class="hero__cta">
-        <a href="#contact" class="btn btn--primary btn--lg">Start a Search</a>
-        <a href="#services" class="btn btn--ghost btn--lg">Explore Services</a>
-      </div>
-      <div class="hero__stats">
-        <div class="stat">
-          <span class="stat__num">500<sup>+</sup></span>
-          <span class="stat__label">Placements Made</span>
+      <div class="contact-details reveal reveal-d3">
+        <div class="contact-item">
+          <div class="contact-item-label">Email</div>
+          <div class="contact-item-val">
+            <a href="mailto:ben@bridgeprofessionals.com.au">ben@bridgeprofessionals.com.au</a>
+          </div>
         </div>
-        <div class="stat__divider"></div>
-        <div class="stat">
-          <span class="stat__num">92<sup>%</sup></span>
-          <span class="stat__label">Retention Rate</span>
+        <div class="contact-item">
+          <div class="contact-item-label">Location</div>
+          <div class="contact-item-val">Melbourne, Victoria, Australia</div>
         </div>
-        <div class="stat__divider"></div>
-        <div class="stat">
-          <span class="stat__num">15<sup>+</sup></span>
-          <span class="stat__label">Years Experience</span>
-        </div>
-        <div class="stat__divider"></div>
-        <div class="stat">
-          <span class="stat__num">200<sup>+</sup></span>
-          <span class="stat__label">Client Partners</span>
+        <div class="contact-item">
+          <div class="contact-item-label">Availability</div>
+          <div class="contact-item-val">Weekdays &amp; weekends &mdash; flexible scheduling</div>
         </div>
       </div>
     </div>
-    <div class="hero__scroll">
-      <div class="scroll__line"></div>
-      <span>Scroll</span>
+
+    <div class="contact-form-wrapper reveal reveal-d2">
+      <form id="contactForm">
+        <div class="form-group">
+          <label for="name">Your name</label>
+          <input type="text" id="name" name="name" placeholder="Jane Smith" required />
+        </div>
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" placeholder="jane@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="lesson">Lesson type</label>
+          <select id="lesson" name="lesson">
+            <option value="">Select a lesson type&hellip;</option>
+            <option>Beginner Group</option>
+            <option>Private 1-on-1</option>
+            <option>Online Lesson</option>
+            <option>Tournament Coaching</option>
+            <option>Club Group Session</option>
+            <option>In-Home Tuition</option>
+            <option>Not sure yet</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="message">Tell Ben about yourself</label>
+          <textarea id="message" name="message" placeholder="Your experience level, goals, availability, or any questions&hellip;"></textarea>
+        </div>
+        <button type="submit" class="form-submit">Send Enquiry &rarr;</button>
+      </form>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- TRUSTED BY -->
-  <section class="trust">
-    <div class="container">
-      <p class="trust__label">Trusted by Australia's leading organisations</p>
-      <div class="trust__logos">
-        <div class="trust__logo">Macquarie Group</div>
-        <div class="trust__logo">Allens</div>
-        <div class="trust__logo">Deloitte</div>
-        <div class="trust__logo">ANZ Bank</div>
-        <div class="trust__logo">Atlassian</div>
-        <div class="trust__logo">Herbert Smith</div>
-      </div>
-    </div>
-  </section>
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Bridge Professionals Australia</div>
+  <div class="footer-suits" aria-hidden="true">&#9824; &#9829; &#9830; &#9827;</div>
+  <div class="footer-copy">&copy; 2026 Ben Kingham. Melbourne, Australia.</div>
+</footer>
 
-  <!-- SERVICES -->
-  <section class="services" id="services">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">What We Do</div>
-        <h2 class="section-heading">Specialist recruitment<br />built for precision.</h2>
-        <p class="section-sub">We go beyond CVs. Our consultants bring deep sector expertise and genuine market intelligence to every engagement.</p>
-      </div>
-      <div class="services__grid">
+<script>
+  // Nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 24);
+  }, { passive: true });
 
-        <div class="service-card service-card--featured">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </div>
-          <div class="service-card__tag">Core Service</div>
-          <h3>Executive Search</h3>
-          <p>Retained search for C-suite, board directors, and senior leadership roles. Rigorous, confidential, and results-driven.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
-        </div>
+  // Mobile menu
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    const isOpen = mobileMenu.classList.toggle('open');
+    hamburger.classList.toggle('open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  });
+  function closeMobileMenu() {
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+    document.body.style.overflow = '';
+  }
 
-        <div class="service-card">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          </div>
-          <h3>Talent Advisory</h3>
-          <p>Strategic workforce planning, organisational design, and talent benchmarking to future-proof your leadership pipeline.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
-        </div>
+  // Intersection observer for reveal animations
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in-view');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => observer.observe(el));
 
-        <div class="service-card">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          </div>
-          <h3>Contract &amp; Interim</h3>
-          <p>Rapid deployment of senior interim executives and specialist contractors for transformation, transition, and project work.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
-        </div>
-
-        <div class="service-card">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          </div>
-          <h3>Market Intelligence</h3>
-          <p>Bespoke salary benchmarking, talent mapping, and competitor intelligence reports to inform your people strategy.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- ABOUT -->
-  <section class="about" id="about">
-    <div class="container about__inner">
-      <div class="about__visual">
-        <div class="about__img-wrap">
-          <div class="about__img-accent"></div>
-          <div class="about__img-block">
-            <div class="about__img-card">
-              <div class="about__img-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              </div>
-              <span>Trusted & Confidential</span>
-            </div>
-            <div class="about__img-card about__img-card--2">
-              <div class="about__img-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              </div>
-              <span>Results That Last</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="about__text">
-        <div class="section-tag">About Us</div>
-        <h2 class="section-heading">A different kind of<br />recruitment firm.</h2>
-        <p>Bridge Professionals was founded on a simple belief: great organisations are built by great people. We exist to make those connections — thoughtfully, expertly, and with genuine care for both sides of every placement.</p>
-        <p>Based in Sydney, with reach across Australia and New Zealand, our consultants are former practitioners and industry insiders who understand the nuances of the roles they recruit for. We don't just fill positions — we build careers and shape cultures.</p>
-        <div class="about__pillars">
-          <div class="pillar">
-            <div class="pillar__dot"></div>
-            <div>
-              <strong>Deep Sector Expertise</strong>
-              <p>We know your industry from the inside, not just from a desk.</p>
-            </div>
-          </div>
-          <div class="pillar">
-            <div class="pillar__dot"></div>
-            <div>
-              <strong>Genuine Relationships</strong>
-              <p>Long-term partnerships built on honesty, transparency, and trust.</p>
-            </div>
-          </div>
-          <div class="pillar">
-            <div class="pillar__dot"></div>
-            <div>
-              <strong>Proven Methodology</strong>
-              <p>A rigorous search process refined over 15 years of practice.</p>
-            </div>
-          </div>
-        </div>
-        <a href="#contact" class="btn btn--primary">Work With Us</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTORS -->
-  <section class="sectors" id="sectors">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Our Sectors</div>
-        <h2 class="section-heading">Where we specialise.</h2>
-        <p class="section-sub">Depth, not breadth. Our consultants have hands-on experience in the sectors they serve.</p>
-      </div>
-      <div class="sectors__grid">
-        <div class="sector-item">
-          <div class="sector-item__num">01</div>
-          <h4>Financial Services</h4>
-          <p>Banking, asset management, insurance, superannuation, and fintech.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">02</div>
-          <h4>Legal &amp; Professional Services</h4>
-          <p>Law firms, accounting, consulting, and advisory practices.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">03</div>
-          <h4>Technology &amp; Digital</h4>
-          <p>Software, SaaS, cybersecurity, data, and digital transformation.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">04</div>
-          <h4>Infrastructure &amp; Real Estate</h4>
-          <p>Property, construction, engineering, and urban development.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">05</div>
-          <h4>Healthcare &amp; Life Sciences</h4>
-          <p>Hospital networks, medical devices, pharma, and biotech.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">06</div>
-          <h4>Government &amp; NFP</h4>
-          <p>Public sector agencies, peak bodies, and not-for-profit organisations.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROCESS -->
-  <section class="process" id="process">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">How We Work</div>
-        <h2 class="section-heading">Our process is as thorough<br />as your expectations.</h2>
-      </div>
-      <div class="process__steps">
-        <div class="process__line"></div>
-        <div class="process__step">
-          <div class="process__num">1</div>
-          <div class="process__content">
-            <h4>Brief &amp; Align</h4>
-            <p>We invest time upfront to understand your business, culture, and the precise profile of your ideal candidate — beyond the job description.</p>
-          </div>
-        </div>
-        <div class="process__step">
-          <div class="process__num">2</div>
-          <div class="process__content">
-            <h4>Research &amp; Map</h4>
-            <p>Using our proprietary network and market intelligence, we identify and approach the best candidates — including those not actively looking.</p>
-          </div>
-        </div>
-        <div class="process__step">
-          <div class="process__num">3</div>
-          <div class="process__content">
-            <h4>Assess &amp; Shortlist</h4>
-            <p>Rigorous competency-based interviews, reference checks, and cultural fit assessments. Only the strongest candidates reach your desk.</p>
-          </div>
-        </div>
-        <div class="process__step">
-          <div class="process__num">4</div>
-          <div class="process__content">
-            <h4>Place &amp; Support</h4>
-            <p>We manage offers, onboarding, and provide ongoing check-ins to ensure a successful, lasting placement — and a seamless transition.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section class="testimonials">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Client Stories</div>
-        <h2 class="section-heading">What our clients say.</h2>
-      </div>
-      <div class="testimonials__grid">
-
-        <div class="testimonial-card">
-          <div class="testimonial-card__quote">"</div>
-          <p>"Bridge Professionals understood exactly what we needed — not just the technical skills, but the leadership qualities and cultural fit. Our new CFO has transformed the finance function in under six months."</p>
-          <div class="testimonial-card__author">
-            <div class="author-avatar">SR</div>
-            <div>
-              <strong>Sarah R.</strong>
-              <span>CEO, ASX-Listed Fintech</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card testimonial-card--accent">
-          <div class="testimonial-card__quote">"</div>
-          <p>"The team at Bridge are in a different league. Their market knowledge, their discretion, and ultimately their results speak for themselves. We won't use anyone else for senior hires."</p>
-          <div class="testimonial-card__author">
-            <div class="author-avatar">JM</div>
-            <div>
-              <strong>James M.</strong>
-              <span>Managing Partner, National Law Firm</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card">
-          <div class="testimonial-card__quote">"</div>
-          <p>"Fast, professional, and genuinely invested in finding the right person. Bridge placed our Head of Engineering and the hire has exceeded every expectation we had."</p>
-          <div class="testimonial-card__author">
-            <div class="author-avatar">AL</div>
-            <div>
-              <strong>Angela L.</strong>
-              <span>CPO, High-Growth SaaS Company</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA BAND -->
-  <section class="cta-band">
-    <div class="container cta-band__inner">
-      <div class="cta-band__text">
-        <h2>Ready to find your next<br />exceptional leader?</h2>
-        <p>Whether you're hiring or exploring your next career move, we'd love to connect.</p>
-      </div>
-      <div class="cta-band__actions">
-        <a href="#contact" class="btn btn--white btn--lg">Start a Search</a>
-        <a href="#contact" class="btn btn--outline-white btn--lg">I'm a Candidate</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="contact" id="contact">
-    <div class="container contact__inner">
-      <div class="contact__info">
-        <div class="section-tag">Get in Touch</div>
-        <h2 class="section-heading">Let's start a<br />conversation.</h2>
-        <p>Our consultants are available to discuss your talent needs in complete confidence. Reach out and we'll respond within one business day.</p>
-        <div class="contact__details">
-          <div class="contact__detail">
-            <div class="detail-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <div>
-              <strong>Sydney</strong>
-              <span>Level 25, 1 Martin Place, Sydney NSW 2000</span>
-            </div>
-          </div>
-          <div class="contact__detail">
-            <div class="detail-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            </div>
-            <div>
-              <strong>Email</strong>
-              <span>hello@bridgeprofessionals.com.au</span>
-            </div>
-          </div>
-          <div class="contact__detail">
-            <div class="detail-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-            </div>
-            <div>
-              <strong>Phone</strong>
-              <span>+61 2 8000 0000</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="contact__form-wrap">
-        <form class="contact__form" onsubmit="handleSubmit(event)">
-          <div class="form-row">
-            <div class="form-group">
-              <label>First Name</label>
-              <input type="text" placeholder="Jane" required />
-            </div>
-            <div class="form-group">
-              <label>Last Name</label>
-              <input type="text" placeholder="Smith" required />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" placeholder="jane@company.com.au" required />
-          </div>
-          <div class="form-group">
-            <label>Organisation</label>
-            <input type="text" placeholder="Your company" />
-          </div>
-          <div class="form-group">
-            <label>I am enquiring as a…</label>
-            <select>
-              <option value="">Select one</option>
-              <option>Hiring Organisation</option>
-              <option>Candidate / Individual</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Message</label>
-            <textarea rows="4" placeholder="Tell us about your needs…"></textarea>
-          </div>
-          <button type="submit" class="btn btn--primary btn--full">Send Message</button>
-          <p class="form__privacy">We treat all enquiries with complete confidentiality.</p>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container footer__inner">
-      <div class="footer__brand">
-        <a href="#" class="logo logo--light">
-          <span class="logo__bridge">Bridge</span><span class="logo__pro">Professionals</span>
-        </a>
-        <p>Executive recruitment and talent advisory across Australia and New Zealand.</p>
-        <div class="footer__social">
-          <a href="#" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="footer__cols">
-        <div class="footer__col">
-          <h5>Services</h5>
-          <a href="#">Executive Search</a>
-          <a href="#">Talent Advisory</a>
-          <a href="#">Contract &amp; Interim</a>
-          <a href="#">Market Intelligence</a>
-        </div>
-        <div class="footer__col">
-          <h5>Sectors</h5>
-          <a href="#">Financial Services</a>
-          <a href="#">Legal &amp; Professional</a>
-          <a href="#">Technology</a>
-          <a href="#">Healthcare</a>
-        </div>
-        <div class="footer__col">
-          <h5>Company</h5>
-          <a href="#">About Us</a>
-          <a href="#">Our Team</a>
-          <a href="#">Insights</a>
-          <a href="#">Contact</a>
-        </div>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <div class="container">
-        <span>© 2026 Bridge Professionals Pty Ltd · ABN 00 000 000 000</span>
-        <span>Privacy Policy · Terms of Use</span>
-      </div>
-    </div>
-  </footer>
-
-  <script src="app.js"></script>
+  // Contact form — opens mailto
+  document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name    = document.getElementById('name').value.trim();
+    const email   = document.getElementById('email').value.trim();
+    const lesson  = document.getElementById('lesson').value;
+    const message = document.getElementById('message').value.trim();
+    const subject = encodeURIComponent('Bridge Lesson Enquiry — ' + name);
+    const body    = encodeURIComponent(
+      'Hi Ben,\n\nMy name is ' + name + ' (' + email + ').\n\n' +
+      (lesson  ? 'Lesson type I\'m interested in: ' + lesson + '\n\n' : '') +
+      (message ? message + '\n\n'                                        : '') +
+      'Looking forward to hearing from you.\n\n' + name
+    );
+    window.location.href = 'mailto:ben@bridgeprofessionals.com.au?subject=' + subject + '&body=' + body;
+  });
+</script>
 </body>
 </html>
