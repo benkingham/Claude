@@ -1,486 +1,1110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bridge Professionals — Executive Recruitment & Talent Advisory</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#07111F" />
+<title>Bridge Next Gen — The Smartest Game You'll Ever Learn</title>
+<meta name="description" content="Bridge Next Gen is a youth bridge club for fast thinkers. Great friends, real competition, and one of the smartest games you'll ever play. Think bridge is for old people? Think again." />
+
+<!-- ============================================================
+     FONTS — Poppins (display) + Inter (body)
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   DESIGN TOKENS — CSS variables used throughout
+   ============================================================ */
+:root {
+  /* Brand palette */
+  --bg:        #07111F;
+  --bg-2:      #0B1A2E;
+  --primary:   #4FD1FF;
+  --secondary: #7B61FF;
+  --accent:    #00E5A8;
+  --highlight: #FFC857;
+  --text:      #F7FAFC;
+  --muted:     #A0AEC0;
+
+  /* Glass + surfaces */
+  --glass:        rgba(255, 255, 255, 0.05);
+  --glass-strong: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --shadow-lg:    0 30px 80px rgba(0, 0, 0, 0.45);
+  --shadow-glow:  0 0 60px rgba(79, 209, 255, 0.25);
+
+  /* Gradients */
+  --grad-primary: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  --grad-accent:  linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);
+  --grad-warm:    linear-gradient(135deg, var(--highlight) 0%, var(--accent) 100%);
+
+  /* Typography */
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+
+  /* Layout */
+  --maxw: 1200px;
+  --radius: 22px;
+  --radius-sm: 14px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: hidden;
+  cursor: none; /* replaced by custom card cursor on capable devices */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Devices without fine pointer keep the native cursor */
+@media (hover: none), (pointer: coarse) {
+  body { cursor: auto; }
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+button { font-family: inherit; cursor: inherit; }
+ul { list-style: none; }
+
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+
+::selection { background: var(--secondary); color: #fff; }
+
+/* Accessible focus ring for keyboard users */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.container { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: 24px; }
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+
+.section { position: relative; padding: clamp(80px, 12vh, 150px) 0; }
+.section__head { max-width: 720px; margin: 0 auto 64px; text-align: center; }
+.section__head h2 { font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: 18px; }
+.section__head p { color: var(--muted); font-size: 1.1rem; }
+
+.gradient-text {
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  display: grid; place-items: center;
+  background: var(--bg);
+  transition: opacity 0.7s var(--ease), visibility 0.7s;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader__cards { display: flex; gap: 10px; }
+.loader__cards span {
+  width: 34px; height: 48px; border-radius: 7px;
+  background: var(--grad-primary);
+  box-shadow: var(--shadow-glow);
+  animation: loaderBounce 1.1s var(--ease) infinite;
+}
+.loader__cards span:nth-child(2) { animation-delay: 0.12s; background: var(--grad-accent); }
+.loader__cards span:nth-child(3) { animation-delay: 0.24s; background: var(--grad-warm); }
+.loader__cards span:nth-child(4) { animation-delay: 0.36s; background: var(--grad-primary); }
+@keyframes loaderBounce {
+  0%, 100% { transform: translateY(0) rotate(-4deg); opacity: 0.6; }
+  50%      { transform: translateY(-22px) rotate(4deg); opacity: 1; }
+}
+
+/* ============================================================
+   CUSTOM CURSOR (drifting playing-card glow)
+   ============================================================ */
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 9000;
+  pointer-events: none; border-radius: 50%;
+  mix-blend-mode: screen; will-change: transform;
+}
+.cursor-dot  { width: 8px; height: 8px; background: var(--primary); }
+.cursor-ring {
+  width: 40px; height: 40px; border: 2px solid var(--secondary);
+  transition: width 0.25s var(--ease), height 0.25s var(--ease), border-color 0.25s, background 0.25s;
+}
+.cursor-ring.is-hover {
+  width: 64px; height: 64px;
+  background: rgba(123, 97, 255, 0.12);
+  border-color: var(--accent);
+}
+@media (hover: none), (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+/* ============================================================
+   GLOBAL BACKGROUND — gradient + orbs + particle canvas
+   ============================================================ */
+.bg-layer { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+.bg-gradient {
+  position: absolute; inset: -20%;
+  background:
+    radial-gradient(60% 60% at 20% 20%, rgba(79,209,255,0.18), transparent 60%),
+    radial-gradient(50% 50% at 80% 10%, rgba(123,97,255,0.20), transparent 60%),
+    radial-gradient(55% 55% at 70% 80%, rgba(0,229,168,0.14), transparent 60%),
+    var(--bg);
+  animation: bgShift 22s ease-in-out infinite alternate;
+}
+@keyframes bgShift {
+  0%   { transform: scale(1) translate(0,0); }
+  100% { transform: scale(1.12) translate(-3%, 2%); }
+}
+.orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; will-change: transform; }
+.orb--1 { width: 420px; height: 420px; background: var(--primary);   top: -120px; left: -80px; animation: float1 18s ease-in-out infinite; }
+.orb--2 { width: 360px; height: 360px; background: var(--secondary); bottom: -100px; right: -60px; animation: float2 22s ease-in-out infinite; }
+.orb--3 { width: 300px; height: 300px; background: var(--accent);    top: 40%; left: 55%; animation: float3 26s ease-in-out infinite; }
+@keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,40px)} }
+@keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-50px,-40px)} }
+@keyframes float3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-40px,30px)} }
+#particles { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  transition: background 0.4s var(--ease), backdrop-filter 0.4s, box-shadow 0.4s, padding 0.4s;
+  padding: 22px 0;
+}
+.nav.scrolled {
+  background: rgba(7, 17, 31, 0.7);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
+  padding: 14px 0;
+}
+.nav__inner { display: flex; align-items: center; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; }
+.logo__mark {
+  width: 34px; height: 34px; border-radius: 9px;
+  background: var(--grad-primary);
+  display: grid; place-items: center; color: #04101e; font-weight: 800;
+  box-shadow: var(--shadow-glow);
+}
+.logo__mark::after { content: "♠"; font-size: 1.1rem; }
+.logo span b { color: var(--primary); font-weight: 700; }
+.nav__links { display: flex; align-items: center; gap: 34px; }
+.nav__links a { color: var(--muted); font-size: 0.95rem; font-weight: 500; transition: color 0.25s; }
+.nav__links a:hover { color: var(--text); }
+.nav__cta { display: inline-flex; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 600; font-size: 0.98rem;
+  padding: 14px 28px; border-radius: 100px; border: none;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s;
+  position: relative; overflow: hidden;
+}
+.btn--primary { background: var(--grad-primary); color: #04101e; box-shadow: 0 10px 30px rgba(79,209,255,0.35); }
+.btn--primary:hover { transform: translateY(-3px); box-shadow: 0 16px 44px rgba(123,97,255,0.5); }
+.btn--ghost { background: var(--glass); color: var(--text); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
+.btn--ghost:hover { transform: translateY(-3px); background: var(--glass-strong); border-color: var(--primary); }
+.btn--lg { padding: 18px 40px; font-size: 1.1rem; }
+
+.nav__burger { display: none; flex-direction: column; gap: 5px; background: none; border: none; padding: 8px; }
+.nav__burger span { width: 26px; height: 2px; background: var(--text); border-radius: 2px; transition: transform 0.3s, opacity 0.3s; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero { position: relative; min-height: 100vh; display: grid; place-items: center; text-align: center; padding-top: 120px; overflow: hidden; }
+.hero__cards { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+
+/* Drifting playing cards */
+.pcard {
+  position: absolute;
+  width: 88px; height: 124px; border-radius: 12px;
+  background: linear-gradient(160deg, #ffffff 0%, #eaf3ff 100%);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+  color: #0b1a2e; font-family: var(--font-display); font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.6);
+  will-change: transform; opacity: 0.92;
+}
+.pcard span { position: absolute; font-size: 1.1rem; line-height: 1; }
+.pcard span.tl { top: 8px; left: 10px; }
+.pcard span.br { bottom: 8px; right: 10px; transform: rotate(180deg); }
+.pcard .pip { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 2.6rem; }
+.pcard.red { color: #e23b5a; }
+.pcard--1 { top: 16%; left: 8%;  animation: drift 16s var(--ease) infinite; }
+.pcard--2 { top: 62%; left: 14%; animation: drift 20s var(--ease) infinite 2s; }
+.pcard--3 { top: 24%; right: 10%; animation: drift 18s var(--ease) infinite 1s; }
+.pcard--4 { top: 68%; right: 12%; animation: drift 22s var(--ease) infinite 3s; }
+.pcard--5 { top: 44%; left: 48%;  animation: drift 24s var(--ease) infinite 1.5s; opacity: 0.6; }
+@keyframes drift {
+  0%   { transform: translateY(0) rotate(var(--r, -8deg)); }
+  50%  { transform: translateY(-40px) rotate(calc(var(--r, -8deg) + 10deg)); }
+  100% { transform: translateY(0) rotate(var(--r, -8deg)); }
+}
+.pcard--1 { --r: -10deg; } .pcard--2 { --r: 8deg; } .pcard--3 { --r: 12deg; }
+.pcard--4 { --r: -14deg; } .pcard--5 { --r: 6deg; }
+
+.hero__inner { position: relative; z-index: 2; max-width: 940px; }
+.hero__badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 18px; border-radius: 100px;
+  background: var(--glass); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px); font-size: 0.85rem; color: var(--muted);
+  margin-bottom: 28px;
+}
+.hero__badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.hero h1 {
+  font-size: clamp(2.6rem, 8vw, 5.6rem);
+  font-weight: 800; margin-bottom: 26px; letter-spacing: -0.03em;
+}
+.hero h1 .line2 { display: block; }
+.hero__sub { max-width: 620px; margin: 0 auto 40px; color: var(--muted); font-size: clamp(1.05rem, 2.4vw, 1.35rem); font-weight: 400; }
+.hero__sub b { color: var(--text); font-weight: 600; }
+.hero__cta { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+
+/* Glowing suit symbols floating behind headline */
+.hero__suits { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.suit { position: absolute; font-size: 3rem; opacity: 0.18; filter: drop-shadow(0 0 18px currentColor); animation: suitFloat 14s ease-in-out infinite; }
+.suit.s1 { top: 30%; left: 22%; color: var(--primary); }
+.suit.s2 { top: 70%; left: 30%; color: var(--accent); animation-delay: 2s; }
+.suit.s3 { top: 34%; right: 24%; color: var(--highlight); animation-delay: 4s; }
+.suit.s4 { top: 64%; right: 28%; color: var(--secondary); animation-delay: 1s; }
+@keyframes suitFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-26px) scale(1.12)} }
+
+/* Scroll cue */
+.scroll-cue {
+  position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+  z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  color: var(--muted); font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.scroll-cue .arrow { width: 22px; height: 22px; border-right: 2px solid var(--primary); border-bottom: 2px solid var(--primary); transform: rotate(45deg); animation: bob 1.8s var(--ease) infinite; }
+@keyframes bob { 0%,100%{transform:rotate(45deg) translate(0,0); opacity:.4} 50%{transform:rotate(45deg) translate(6px,6px); opacity:1} }
+
+/* ============================================================
+   REVEAL ANIMATION (intersection observer driven)
+   ============================================================ */
+.reveal { opacity: 0; transform: translateY(38px); transition: opacity 0.8s var(--ease-soft), transform 0.8s var(--ease-soft); }
+.reveal.in { opacity: 1; transform: none; }
+.reveal[data-delay="1"] { transition-delay: 0.08s; }
+.reveal[data-delay="2"] { transition-delay: 0.16s; }
+.reveal[data-delay="3"] { transition-delay: 0.24s; }
+.reveal[data-delay="4"] { transition-delay: 0.32s; }
+.reveal[data-delay="5"] { transition-delay: 0.40s; }
+
+/* ============================================================
+   HERO IMAGE STRIP
+   ============================================================ */
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 10px; }
+.shot {
+  position: relative; border-radius: var(--radius); overflow: hidden;
+  aspect-ratio: 4/5; border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg); transform-style: preserve-3d;
+}
+.shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+.shot:hover img { transform: scale(1.07); }
+.shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,17,31,0.6), transparent 55%); }
+.shot__tag { position: absolute; bottom: 16px; left: 18px; z-index: 2; font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; }
+.shot__tag small { display: block; color: var(--primary); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.shots .shot:nth-child(2) { transform: translateY(-26px); }
+@media (max-width: 760px) { .shots { grid-template-columns: 1fr 1fr; } .shots .shot:nth-child(3){ display:none; } .shots .shot:nth-child(2){ transform:none; } }
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about__grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 60px; align-items: center; }
+.about__copy h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); margin-bottom: 22px; }
+.about__copy p { color: var(--muted); margin-bottom: 18px; font-size: 1.08rem; }
+.about__points { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; }
+.point { display: flex; gap: 12px; align-items: flex-start; }
+.point .ico { flex: 0 0 42px; height: 42px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-border); display: grid; place-items: center; font-size: 1.25rem; }
+.point b { font-family: var(--font-display); font-size: 0.98rem; }
+.point span { display: block; color: var(--muted); font-size: 0.86rem; }
+.about__visual { position: relative; }
+.about__visual .frame { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--glass-border); box-shadow: var(--shadow-lg); aspect-ratio: 4/5; }
+.about__visual .frame img { width: 100%; height: 100%; object-fit: cover; }
+.about__visual .float-chip {
+  position: absolute; bottom: -22px; left: -22px;
+  padding: 16px 22px; border-radius: 18px;
+  background: var(--glass-strong); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px); box-shadow: var(--shadow-lg);
+  animation: floaty 6s ease-in-out infinite;
+}
+.about__visual .float-chip b { font-family: var(--font-display); font-size: 1.4rem; color: var(--accent); }
+.about__visual .float-chip span { display: block; color: var(--muted); font-size: 0.8rem; }
+@keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@media (max-width: 860px) { .about__grid { grid-template-columns: 1fr; } .about__points{grid-template-columns:1fr 1fr;} }
+
+/* ============================================================
+   WHY JOIN — feature cards
+   ============================================================ */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.feature {
+  position: relative; padding: 34px 30px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px); overflow: hidden;
+  transition: transform 0.4s var(--ease), border-color 0.4s, box-shadow 0.4s;
+}
+.feature::before {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(120% 120% at var(--mx,50%) var(--my,0%), rgba(79,209,255,0.16), transparent 60%);
+  transition: opacity 0.4s;
+}
+.feature:hover { transform: translateY(-8px); border-color: rgba(79,209,255,0.5); box-shadow: var(--shadow-glow); }
+.feature:hover::before { opacity: 1; }
+.feature .emoji { font-size: 2.2rem; margin-bottom: 18px; display: inline-block; transition: transform 0.4s var(--ease); }
+.feature:hover .emoji { transform: scale(1.18) rotate(-6deg); }
+.feature h3 { font-size: 1.3rem; margin-bottom: 10px; }
+.feature p { color: var(--muted); font-size: 0.96rem; }
+@media (max-width: 880px) { .features { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   STATISTICS
+   ============================================================ */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.stat {
+  text-align: center; padding: 36px 18px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(12px);
+}
+.stat .num { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; }
+.stat .num .plus { -webkit-text-fill-color: var(--accent); }
+.stat .label { color: var(--muted); margin-top: 10px; font-size: 0.96rem; }
+@media (max-width: 720px) { .stats { grid-template-columns: 1fr 1fr; } }
+
+/* ============================================================
+   GALLERY — masonry
+   ============================================================ */
+.masonry { columns: 3; column-gap: 18px; }
+.masonry .tile { break-inside: avoid; margin-bottom: 18px; border-radius: var(--radius-sm); overflow: hidden; position: relative; border: 1px solid var(--glass-border); }
+.masonry .tile img { width: 100%; transition: transform 0.6s var(--ease); }
+.masonry .tile:hover img { transform: scale(1.1); }
+.masonry .tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(7,17,31,0.55), transparent 60%); opacity: 0; transition: opacity 0.4s; }
+.masonry .tile:hover::after { opacity: 1; }
+@media (max-width: 880px) { .masonry { columns: 2; } }
+@media (max-width: 520px) { .masonry { columns: 1; } }
+
+/* ============================================================
+   TESTIMONIALS
+   ============================================================ */
+.quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.quote {
+  padding: 34px 30px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(14px);
+  transition: transform 0.4s var(--ease), border-color 0.4s;
+}
+.quote:hover { transform: translateY(-6px); border-color: rgba(123,97,255,0.5); }
+.quote .mark { font-family: var(--font-display); font-size: 3rem; line-height: 0.6; color: var(--secondary); opacity: 0.5; }
+.quote p { font-size: 1.08rem; margin: 14px 0 24px; }
+.quote .who { display: flex; align-items: center; gap: 14px; }
+.quote .who img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+.quote .who b { font-family: var(--font-display); font-size: 0.96rem; display: block; }
+.quote .who small { color: var(--muted); }
+@media (max-width: 880px) { .quotes { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   LEARN BRIDGE
+   ============================================================ */
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.level {
+  position: relative; padding: 38px 32px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(14px);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s; overflow: hidden;
+}
+.level:hover { transform: translateY(-8px); box-shadow: var(--shadow-glow); }
+.level .ribbon { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+.level--1 .ribbon { background: var(--grad-accent); }
+.level--2 .ribbon { background: var(--grad-primary); }
+.level--3 .ribbon { background: var(--grad-warm); }
+.level .ico { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; font-size: 1.8rem; margin-bottom: 22px; background: var(--glass-strong); border: 1px solid var(--glass-border); }
+.level h3 { font-size: 1.5rem; margin-bottom: 8px; }
+.level .tagline { color: var(--accent); font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px; }
+.level p { color: var(--muted); margin-bottom: 26px; font-size: 0.98rem; }
+.level a { color: var(--primary); font-family: var(--font-display); font-weight: 600; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px; transition: gap 0.3s; }
+.level a:hover { gap: 14px; }
+@media (max-width: 880px) { .levels { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   CTA BANNER
+   ============================================================ */
+.cta-banner { position: relative; overflow: hidden; }
+.cta-card {
+  position: relative; text-align: center; padding: clamp(56px, 9vw, 96px) 32px;
+  border-radius: 34px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(79,209,255,0.14), rgba(123,97,255,0.18));
+  border: 1px solid var(--glass-border); backdrop-filter: blur(16px);
+}
+.cta-card::before {
+  content: ""; position: absolute; inset: -50%;
+  background: conic-gradient(from 0deg, transparent, rgba(79,209,255,0.22), transparent 40%);
+  animation: spin 12s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.cta-card__inner { position: relative; z-index: 2; }
+.cta-card h2 { font-size: clamp(2rem, 5.5vw, 3.6rem); margin-bottom: 18px; }
+.cta-card p { color: var(--muted); font-size: 1.15rem; margin-bottom: 36px; max-width: 540px; margin-inline: auto; }
+.btn--glow { animation: glowPulse 2.6s ease-in-out infinite; }
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 10px 30px rgba(79,209,255,0.35); }
+  50%     { box-shadow: 0 14px 50px rgba(123,97,255,0.6); }
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer { border-top: 1px solid var(--glass-border); padding: 64px 0 36px; margin-top: 40px; }
+.footer__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+.footer__brand p { color: var(--muted); margin: 16px 0 22px; max-width: 320px; }
+.footer__social { display: flex; gap: 12px; }
+.footer__social a {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--glass); border: 1px solid var(--glass-border); color: var(--muted);
+  transition: transform 0.3s var(--ease), color 0.3s, border-color 0.3s;
+}
+.footer__social a:hover { transform: translateY(-4px); color: var(--primary); border-color: var(--primary); }
+.footer__social svg { width: 20px; height: 20px; }
+.footer__col h4 { font-size: 1rem; margin-bottom: 16px; }
+.footer__col a { display: block; color: var(--muted); margin-bottom: 12px; font-size: 0.95rem; transition: color 0.25s, padding-left 0.25s; }
+.footer__col a:hover { color: var(--text); padding-left: 5px; }
+.footer__bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 28px; border-top: 1px solid var(--glass-border); color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 760px) { .footer__grid { grid-template-columns: 1fr 1fr; } .footer__brand { grid-column: 1 / -1; } }
+
+/* ============================================================
+   MOBILE NAV
+   ============================================================ */
+@media (max-width: 900px) {
+  .nav__links {
+    position: fixed; inset: 0 0 0 auto; width: min(78vw, 320px);
+    flex-direction: column; justify-content: center; gap: 28px;
+    background: rgba(7,17,31,0.92); backdrop-filter: blur(20px);
+    transform: translateX(100%); transition: transform 0.4s var(--ease);
+    border-left: 1px solid var(--glass-border);
+  }
+  .nav__links.open { transform: translateX(0); }
+  .nav__burger { display: flex; z-index: 1001; }
+  .nav__burger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .nav__burger.open span:nth-child(2) { opacity: 0; }
+  .nav__burger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+}
+
+/* ============================================================
+   REDUCED MOTION — respect user preference
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+/* Skip link for accessibility */
+.skip-link {
+  position: absolute; left: 16px; top: -60px; z-index: 10000;
+  background: var(--primary); color: #04101e; padding: 10px 18px; border-radius: 10px;
+  font-weight: 600; transition: top 0.25s;
+}
+.skip-link:focus { top: 16px; }
+</style>
 </head>
+
 <body>
 
-  <!-- NAV -->
-  <header class="nav" id="nav">
-    <div class="container nav__inner">
-      <a href="#" class="logo">
-        <span class="logo__bridge">Bridge</span><span class="logo__pro">Professionals</span>
-      </a>
-      <nav class="nav__links">
-        <a href="#services">Services</a>
-        <a href="#about">About</a>
-        <a href="#sectors">Sectors</a>
-        <a href="#process">Our Process</a>
-        <a href="#contact" class="btn btn--outline btn--sm">Get in Touch</a>
-      </nav>
-      <button class="hamburger" id="hamburger" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </header>
+<!-- Skip link (keyboard / screen reader) -->
+<a href="#main" class="skip-link">Skip to content</a>
 
-  <!-- MOBILE NAV -->
-  <div class="mobile-nav" id="mobileNav">
-    <a href="#services" onclick="closeMobile()">Services</a>
-    <a href="#about" onclick="closeMobile()">About</a>
-    <a href="#sectors" onclick="closeMobile()">Sectors</a>
-    <a href="#process" onclick="closeMobile()">Our Process</a>
-    <a href="#contact" onclick="closeMobile()">Get in Touch</a>
+<!-- ============================================================
+     LOADING ANIMATION
+     ============================================================ -->
+<div id="loader" aria-hidden="true">
+  <div class="loader__cards"><span></span><span></span><span></span><span></span></div>
+</div>
+
+<!-- Custom cursor elements -->
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<!-- ============================================================
+     GLOBAL BACKGROUND — gradient, orbs, particle canvas
+     ============================================================ -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-gradient"></div>
+  <div class="orb orb--1"></div>
+  <div class="orb orb--2"></div>
+  <div class="orb orb--3"></div>
+</div>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<header class="nav" id="nav">
+  <div class="container nav__inner">
+    <a href="#top" class="logo" aria-label="Bridge Next Gen home">
+      <span class="logo__mark" aria-hidden="true"></span>
+      <span>Bridge<b>NextGen</b></span>
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#why">Why Join</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#learn">Learn</a>
+      <a href="#join" class="btn btn--primary nav__cta">Join the Community</a>
+    </nav>
+    <button class="nav__burger" id="burger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="top">
+  <!-- Glowing suit symbols -->
+  <div class="hero__suits" aria-hidden="true">
+    <span class="suit s1">♠</span>
+    <span class="suit s2">♥</span>
+    <span class="suit s3">♦</span>
+    <span class="suit s4">♣</span>
   </div>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero__bg">
-      <div class="hero__gradient"></div>
-      <div class="hero__grid"></div>
+  <!-- Drifting playing cards (parallax + float) -->
+  <div class="hero__cards" id="heroCards" aria-hidden="true">
+    <div class="pcard pcard--1"><span class="tl">A♠</span><span class="pip">♠</span><span class="br">A♠</span></div>
+    <div class="pcard pcard--2 red"><span class="tl">K♥</span><span class="pip">♥</span><span class="br">K♥</span></div>
+    <div class="pcard pcard--3 red"><span class="tl">Q♦</span><span class="pip">♦</span><span class="br">Q♦</span></div>
+    <div class="pcard pcard--4"><span class="tl">J♣</span><span class="pip">♣</span><span class="br">J♣</span></div>
+    <div class="pcard pcard--5"><span class="tl">10♠</span><span class="pip">♠</span><span class="br">10♠</span></div>
+  </div>
+
+  <div class="container hero__inner">
+    <span class="hero__badge reveal in"><span class="dot"></span> The youth club for fast thinkers</span>
+    <h1 class="reveal in" data-delay="1">
+      Think Bridge is for Old People?
+      <span class="line2 gradient-text">Think Again.</span>
+    </h1>
+    <p class="hero__sub reveal in" data-delay="2">
+      <b>Fast thinking. Great friends. Real competition.</b><br>
+      One of the smartest games you'll ever learn.
+    </p>
+    <div class="hero__cta reveal in" data-delay="3">
+      <a href="#join" class="btn btn--primary btn--lg" data-confetti>Join the Community</a>
+      <a href="#about" class="btn btn--ghost btn--lg">Learn More</a>
     </div>
-    <div class="container hero__content">
-      <div class="hero__badge">
-        <span class="badge__dot"></span>
-        Executive Search &amp; Talent Advisory · Australia
-      </div>
-      <h1 class="hero__heading">
-        We <em>bridge</em> exceptional<br />talent with leading<br />organisations.
-      </h1>
-      <p class="hero__sub">
-        Specialist executive recruitment across finance, legal, technology, and
-        professional services — connecting Australia's most ambitious businesses
-        with the leaders who will define their future.
-      </p>
-      <div class="hero__cta">
-        <a href="#contact" class="btn btn--primary btn--lg">Start a Search</a>
-        <a href="#services" class="btn btn--ghost btn--lg">Explore Services</a>
-      </div>
-      <div class="hero__stats">
-        <div class="stat">
-          <span class="stat__num">500<sup>+</sup></span>
-          <span class="stat__label">Placements Made</span>
-        </div>
-        <div class="stat__divider"></div>
-        <div class="stat">
-          <span class="stat__num">92<sup>%</sup></span>
-          <span class="stat__label">Retention Rate</span>
-        </div>
-        <div class="stat__divider"></div>
-        <div class="stat">
-          <span class="stat__num">15<sup>+</sup></span>
-          <span class="stat__label">Years Experience</span>
-        </div>
-        <div class="stat__divider"></div>
-        <div class="stat">
-          <span class="stat__num">200<sup>+</sup></span>
-          <span class="stat__label">Client Partners</span>
-        </div>
-      </div>
+  </div>
+
+  <a href="#about" class="scroll-cue" aria-label="Scroll to learn more">
+    Scroll
+    <span class="arrow" aria-hidden="true"></span>
+  </a>
+</section>
+
+<!-- ============================================================
+     HERO IMAGE STRIP — lifestyle photography
+     Young, diverse, fashionable players. Placeholders from Unsplash;
+     replace with AI-generated images using the prompts in each comment.
+     ============================================================ -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="shots">
+      <!-- AI PROMPT: candid editorial photo of three fashionable diverse friends
+           (ages 18-23) laughing while playing bridge at a modern café table, warm
+           natural window light, shallow depth of field, authentic lifestyle photography. -->
+      <figure class="shot reveal">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=70" alt="Young diverse friends laughing together at a café table" />
+        <figcaption class="shot__tag"><small>Café Night</small>Friends first</figcaption>
+      </figure>
+      <!-- AI PROMPT: stylish university common room, mixed-gender group of students
+           concentrating over a hand of cards, contemporary lighting, premium magazine feel. -->
+      <figure class="shot reveal" data-delay="1">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=800&q=70" alt="University students gathered around a table strategising" />
+        <figcaption class="shot__tag"><small>Campus Club</small>Brains in motion</figcaption>
+      </figure>
+      <!-- AI PROMPT: rooftop terrace at golden hour, young adults playing cards,
+           city skyline behind, relaxed confident vibe, premium lifestyle photography. -->
+      <figure class="shot reveal" data-delay="2">
+        <img loading="lazy" src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=70" alt="Young people relaxing together on a rooftop at sunset" />
+        <figcaption class="shot__tag"><small>Rooftop</small>Golden hour games</figcaption>
+      </figure>
     </div>
-    <div class="hero__scroll">
-      <div class="scroll__line"></div>
-      <span>Scroll</span>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <!-- TRUSTED BY -->
-  <section class="trust">
-    <div class="container">
-      <p class="trust__label">Trusted by Australia's leading organisations</p>
-      <div class="trust__logos">
-        <div class="trust__logo">Macquarie Group</div>
-        <div class="trust__logo">Allens</div>
-        <div class="trust__logo">Deloitte</div>
-        <div class="trust__logo">ANZ Bank</div>
-        <div class="trust__logo">Atlassian</div>
-        <div class="trust__logo">Herbert Smith</div>
+<!-- ============================================================
+     ABOUT
+     ============================================================ -->
+<section class="section" id="about">
+  <div class="container">
+    <div class="about__grid">
+      <div class="about__copy reveal">
+        <span class="eyebrow">What is bridge?</span>
+        <h2>The world's greatest <span class="gradient-text">strategy card game</span>.</h2>
+        <p>Bridge is a four-player partnership game of pure strategy — no luck-pushing, just reading people, signalling with your partner, and out-thinking the table. It rewards memory, logic and nerve in equal measure.</p>
+        <p>Played in over 130 countries by tens of millions of people, it's social and ferociously competitive at the same time. And despite the reputation, it's genuinely easy to start — you'll play your first hand on day one.</p>
+
+        <div class="about__points">
+          <div class="point reveal" data-delay="1"><span class="ico" aria-hidden="true">🧠</span><div><b>Intellectually challenging</b><span>A genuine mental workout</span></div></div>
+          <div class="point reveal" data-delay="2"><span class="ico" aria-hidden="true">🤝</span><div><b>Deeply social</b><span>It's a partnership game</span></div></div>
+          <div class="point reveal" data-delay="3"><span class="ico" aria-hidden="true">🌍</span><div><b>Played worldwide</b><span>A global community</span></div></div>
+          <div class="point reveal" data-delay="4"><span class="ico" aria-hidden="true">🚀</span><div><b>Beginner friendly</b><span>Start playing today</span></div></div>
+        </div>
       </div>
-    </div>
-  </section>
 
-  <!-- SERVICES -->
-  <section class="services" id="services">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">What We Do</div>
-        <h2 class="section-heading">Specialist recruitment<br />built for precision.</h2>
-        <p class="section-sub">We go beyond CVs. Our consultants bring deep sector expertise and genuine market intelligence to every engagement.</p>
-      </div>
-      <div class="services__grid">
-
-        <div class="service-card service-card--featured">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </div>
-          <div class="service-card__tag">Core Service</div>
-          <h3>Executive Search</h3>
-          <p>Retained search for C-suite, board directors, and senior leadership roles. Rigorous, confidential, and results-driven.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
+      <div class="about__visual reveal" data-delay="2">
+        <!-- AI PROMPT: close-up of two stylish young partners (early 20s, ethnically
+             diverse) sharing a knowing smile mid-game, cards in hand, soft cinematic
+             light, premium lifestyle photography. -->
+        <div class="frame">
+          <img loading="lazy" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=70" alt="Two young partners smiling during a bridge game" />
         </div>
-
-        <div class="service-card">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          </div>
-          <h3>Talent Advisory</h3>
-          <p>Strategic workforce planning, organisational design, and talent benchmarking to future-proof your leadership pipeline.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
-        </div>
-
-        <div class="service-card">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          </div>
-          <h3>Contract &amp; Interim</h3>
-          <p>Rapid deployment of senior interim executives and specialist contractors for transformation, transition, and project work.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
-        </div>
-
-        <div class="service-card">
-          <div class="service-card__icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          </div>
-          <h3>Market Intelligence</h3>
-          <p>Bespoke salary benchmarking, talent mapping, and competitor intelligence reports to inform your people strategy.</p>
-          <a href="#contact" class="service-card__link">Learn more →</a>
-        </div>
-
+        <div class="float-chip"><b>4 players</b><span>2 partnerships · 1 strategy</span></div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ABOUT -->
-  <section class="about" id="about">
-    <div class="container about__inner">
-      <div class="about__visual">
-        <div class="about__img-wrap">
-          <div class="about__img-accent"></div>
-          <div class="about__img-block">
-            <div class="about__img-card">
-              <div class="about__img-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              </div>
-              <span>Trusted & Confidential</span>
-            </div>
-            <div class="about__img-card about__img-card--2">
-              <div class="about__img-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-              </div>
-              <span>Results That Last</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="about__text">
-        <div class="section-tag">About Us</div>
-        <h2 class="section-heading">A different kind of<br />recruitment firm.</h2>
-        <p>Bridge Professionals was founded on a simple belief: great organisations are built by great people. We exist to make those connections — thoughtfully, expertly, and with genuine care for both sides of every placement.</p>
-        <p>Based in Sydney, with reach across Australia and New Zealand, our consultants are former practitioners and industry insiders who understand the nuances of the roles they recruit for. We don't just fill positions — we build careers and shape cultures.</p>
-        <div class="about__pillars">
-          <div class="pillar">
-            <div class="pillar__dot"></div>
-            <div>
-              <strong>Deep Sector Expertise</strong>
-              <p>We know your industry from the inside, not just from a desk.</p>
-            </div>
-          </div>
-          <div class="pillar">
-            <div class="pillar__dot"></div>
-            <div>
-              <strong>Genuine Relationships</strong>
-              <p>Long-term partnerships built on honesty, transparency, and trust.</p>
-            </div>
-          </div>
-          <div class="pillar">
-            <div class="pillar__dot"></div>
-            <div>
-              <strong>Proven Methodology</strong>
-              <p>A rigorous search process refined over 15 years of practice.</p>
-            </div>
-          </div>
-        </div>
-        <a href="#contact" class="btn btn--primary">Work With Us</a>
+<!-- ============================================================
+     WHY JOIN — animated feature cards
+     ============================================================ -->
+<section class="section" id="why">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow">Why join</span>
+      <h2>More than a card game</h2>
+      <p>Six reasons Bridge Next Gen members keep coming back.</p>
+    </div>
+    <div class="features">
+      <article class="feature reveal" tabindex="0"><span class="emoji">🧠</span><h3>Train your brain</h3><p>Sharpen memory, probability and pattern recognition with every single hand you play.</p></article>
+      <article class="feature reveal" data-delay="1" tabindex="0"><span class="emoji">🎯</span><h3>Competitive</h3><p>Real ladders, real rankings, real rivalries. Climb from rookie to club champion.</p></article>
+      <article class="feature reveal" data-delay="2" tabindex="0"><span class="emoji">🌏</span><h3>Meet people</h3><p>Find your people fast — bridge is a partnership game, so you're never playing alone.</p></article>
+      <article class="feature reveal" data-delay="3" tabindex="0"><span class="emoji">🏆</span><h3>Tournaments</h3><p>Local heats, national youth events and international play for those who want it.</p></article>
+      <article class="feature reveal" data-delay="4" tabindex="0"><span class="emoji">🎓</span><h3>Scholarships</h3><p>Top junior players can access bursaries and travel funding, where available.</p></article>
+      <article class="feature reveal" data-delay="5" tabindex="0"><span class="emoji">☕</span><h3>Social nights</h3><p>Café meet-ups, rooftop sessions and post-game hangs. Show up for the game, stay for the crew.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     STATISTICS — counters animate on viewport entry
+     ============================================================ -->
+<section class="section" id="stats">
+  <div class="container">
+    <div class="stats">
+      <div class="stat reveal"><div class="num" data-count="100"><span class="gradient-text">0</span><span class="plus">+</span></div><div class="label">Young members</div></div>
+      <div class="stat reveal" data-delay="1"><div class="num" data-count="50"><span class="gradient-text">0</span><span class="plus">+</span></div><div class="label">Events each year</div></div>
+      <div class="stat reveal" data-delay="2"><div class="num" data-count="150"><span class="gradient-text">0</span><span class="plus">+</span></div><div class="label">Years of history</div></div>
+      <div class="stat reveal" data-delay="3"><div class="num" data-count="130"><span class="gradient-text">0</span><span class="plus">+</span></div><div class="label">Countries play bridge</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     GALLERY — masonry with hover zoom
+     Diverse young players, cafés, tournaments, celebrations.
+     ============================================================ -->
+<section class="section" id="gallery">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow">The scene</span>
+      <h2>This is what bridge actually looks like</h2>
+      <p>Real members. Real nights. Real high-fives.</p>
+    </div>
+    <div class="masonry">
+      <!-- AI PROMPT replacements: each tile = candid lifestyle shot of young, diverse,
+           fashionable players — laughing, strategising, celebrating, in cafés / campus
+           clubs / tournaments. Premium editorial style, contemporary lighting. -->
+      <div class="tile reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1496843916299-590492c751f4?auto=format&fit=crop&w=600&q=70" alt="Friends laughing together at a table" /></div>
+      <div class="tile reveal" data-delay="1"><img loading="lazy" src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=600&q=70" alt="Group of diverse young people smiling" /></div>
+      <div class="tile reveal" data-delay="2"><img loading="lazy" src="https://images.unsplash.com/photo-1543807535-eceef0bc6599?auto=format&fit=crop&w=600&q=70" alt="Young woman concentrating during a game" /></div>
+      <div class="tile reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=600&q=70" alt="Students collaborating in a common room" /></div>
+      <div class="tile reveal" data-delay="1"><img loading="lazy" src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=600&q=70" alt="Group of friends celebrating together" /></div>
+      <div class="tile reveal" data-delay="2"><img loading="lazy" src="https://images.unsplash.com/photo-1543269664-56d93c1b41a6?auto=format&fit=crop&w=600&q=70" alt="Young people gathered around a café table" /></div>
+      <div class="tile reveal"><img loading="lazy" src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=600&q=70" alt="Students working together at a table" /></div>
+      <div class="tile reveal" data-delay="1"><img loading="lazy" src="https://images.unsplash.com/photo-1511988617509-a57c8a288659?auto=format&fit=crop&w=600&q=70" alt="Friends high-fiving in celebration" /></div>
+      <div class="tile reveal" data-delay="2"><img loading="lazy" src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=600&q=70" alt="Diverse group of young professionals together" /></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TESTIMONIALS
+     ============================================================ -->
+<section class="section" id="testimonials">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow">Real members</span>
+      <h2>Don't take our word for it</h2>
+    </div>
+    <div class="quotes">
+      <figure class="quote reveal">
+        <div class="mark" aria-hidden="true">&ldquo;</div>
+        <p>I expected a card game. I found my favourite hobby.</p>
+        <figcaption class="who">
+          <img loading="lazy" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=70" alt="Portrait of Maya" />
+          <span><b>Maya, 19</b><small>Joined 2024</small></span>
+        </figcaption>
+      </figure>
+      <figure class="quote reveal" data-delay="1">
+        <div class="mark" aria-hidden="true">&ldquo;</div>
+        <p>Bridge introduced me to friends from around the world.</p>
+        <figcaption class="who">
+          <img loading="lazy" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=70" alt="Portrait of Daniel" />
+          <span><b>Daniel, 22</b><small>Club captain</small></span>
+        </figcaption>
+      </figure>
+      <figure class="quote reveal" data-delay="2">
+        <div class="mark" aria-hidden="true">&ldquo;</div>
+        <p>I never realised strategy could be this addictive.</p>
+        <figcaption class="who">
+          <img loading="lazy" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=120&q=70" alt="Portrait of Priya" />
+          <span><b>Priya, 17</b><small>Junior squad</small></span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     LEARN BRIDGE — three level cards
+     ============================================================ -->
+<section class="section" id="learn">
+  <div class="container">
+    <div class="section__head reveal">
+      <span class="eyebrow">Learn bridge</span>
+      <h2>Start exactly where you are</h2>
+      <p>Three tracks, one community. Pick your level and we'll take it from there.</p>
+    </div>
+    <div class="levels">
+      <article class="level level--1 reveal">
+        <div class="ribbon" aria-hidden="true"></div>
+        <div class="ico" aria-hidden="true">🌱</div>
+        <h3>Beginner</h3>
+        <div class="tagline">Never held a hand</div>
+        <p>Zero experience needed. Learn the basics in a friendly, no-pressure session and play your very first hand the same night.</p>
+        <a href="#join">Start learning <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="level level--2 reveal" data-delay="1">
+        <div class="ribbon" aria-hidden="true"></div>
+        <div class="ico" aria-hidden="true">⚡</div>
+        <h3>Intermediate</h3>
+        <div class="tagline">Know the basics</div>
+        <p>Sharpen your bidding, master conventions and start reading the table like a pro. Weekly practice and partner matching included.</p>
+        <a href="#join">Level up <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="level level--3 reveal" data-delay="2">
+        <div class="ribbon" aria-hidden="true"></div>
+        <div class="ico" aria-hidden="true">🏆</div>
+        <h3>Competitive</h3>
+        <div class="tagline">Here to win</div>
+        <p>Train with coaches, enter youth tournaments and represent the club at regional and national level. Scholarships where available.</p>
+        <a href="#join">Go competitive <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CALL TO ACTION — full-width banner
+     ============================================================ -->
+<section class="section cta-banner" id="join">
+  <div class="container">
+    <div class="cta-card reveal">
+      <div class="cta-card__inner">
+        <span class="eyebrow">Your move</span>
+        <h2>Ready to Play Your <span class="gradient-text">First Hand?</span></h2>
+        <p>Join hundreds of young players who found their game — and their people — at Bridge Next Gen.</p>
+        <a href="#top" class="btn btn--primary btn--lg btn--glow" data-confetti>Join Now</a>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- SECTORS -->
-  <section class="sectors" id="sectors">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Our Sectors</div>
-        <h2 class="section-heading">Where we specialise.</h2>
-        <p class="section-sub">Depth, not breadth. Our consultants have hands-on experience in the sectors they serve.</p>
-      </div>
-      <div class="sectors__grid">
-        <div class="sector-item">
-          <div class="sector-item__num">01</div>
-          <h4>Financial Services</h4>
-          <p>Banking, asset management, insurance, superannuation, and fintech.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">02</div>
-          <h4>Legal &amp; Professional Services</h4>
-          <p>Law firms, accounting, consulting, and advisory practices.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">03</div>
-          <h4>Technology &amp; Digital</h4>
-          <p>Software, SaaS, cybersecurity, data, and digital transformation.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">04</div>
-          <h4>Infrastructure &amp; Real Estate</h4>
-          <p>Property, construction, engineering, and urban development.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">05</div>
-          <h4>Healthcare &amp; Life Sciences</h4>
-          <p>Hospital networks, medical devices, pharma, and biotech.</p>
-        </div>
-        <div class="sector-item">
-          <div class="sector-item__num">06</div>
-          <h4>Government &amp; NFP</h4>
-          <p>Public sector agencies, peak bodies, and not-for-profit organisations.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+</main>
 
-  <!-- PROCESS -->
-  <section class="process" id="process">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">How We Work</div>
-        <h2 class="section-heading">Our process is as thorough<br />as your expectations.</h2>
-      </div>
-      <div class="process__steps">
-        <div class="process__line"></div>
-        <div class="process__step">
-          <div class="process__num">1</div>
-          <div class="process__content">
-            <h4>Brief &amp; Align</h4>
-            <p>We invest time upfront to understand your business, culture, and the precise profile of your ideal candidate — beyond the job description.</p>
-          </div>
-        </div>
-        <div class="process__step">
-          <div class="process__num">2</div>
-          <div class="process__content">
-            <h4>Research &amp; Map</h4>
-            <p>Using our proprietary network and market intelligence, we identify and approach the best candidates — including those not actively looking.</p>
-          </div>
-        </div>
-        <div class="process__step">
-          <div class="process__num">3</div>
-          <div class="process__content">
-            <h4>Assess &amp; Shortlist</h4>
-            <p>Rigorous competency-based interviews, reference checks, and cultural fit assessments. Only the strongest candidates reach your desk.</p>
-          </div>
-        </div>
-        <div class="process__step">
-          <div class="process__num">4</div>
-          <div class="process__content">
-            <h4>Place &amp; Support</h4>
-            <p>We manage offers, onboarding, and provide ongoing check-ins to ensure a successful, lasting placement — and a seamless transition.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TESTIMONIALS -->
-  <section class="testimonials">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Client Stories</div>
-        <h2 class="section-heading">What our clients say.</h2>
-      </div>
-      <div class="testimonials__grid">
-
-        <div class="testimonial-card">
-          <div class="testimonial-card__quote">"</div>
-          <p>"Bridge Professionals understood exactly what we needed — not just the technical skills, but the leadership qualities and cultural fit. Our new CFO has transformed the finance function in under six months."</p>
-          <div class="testimonial-card__author">
-            <div class="author-avatar">SR</div>
-            <div>
-              <strong>Sarah R.</strong>
-              <span>CEO, ASX-Listed Fintech</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card testimonial-card--accent">
-          <div class="testimonial-card__quote">"</div>
-          <p>"The team at Bridge are in a different league. Their market knowledge, their discretion, and ultimately their results speak for themselves. We won't use anyone else for senior hires."</p>
-          <div class="testimonial-card__author">
-            <div class="author-avatar">JM</div>
-            <div>
-              <strong>James M.</strong>
-              <span>Managing Partner, National Law Firm</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="testimonial-card">
-          <div class="testimonial-card__quote">"</div>
-          <p>"Fast, professional, and genuinely invested in finding the right person. Bridge placed our Head of Engineering and the hire has exceeded every expectation we had."</p>
-          <div class="testimonial-card__author">
-            <div class="author-avatar">AL</div>
-            <div>
-              <strong>Angela L.</strong>
-              <span>CPO, High-Growth SaaS Company</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA BAND -->
-  <section class="cta-band">
-    <div class="container cta-band__inner">
-      <div class="cta-band__text">
-        <h2>Ready to find your next<br />exceptional leader?</h2>
-        <p>Whether you're hiring or exploring your next career move, we'd love to connect.</p>
-      </div>
-      <div class="cta-band__actions">
-        <a href="#contact" class="btn btn--white btn--lg">Start a Search</a>
-        <a href="#contact" class="btn btn--outline-white btn--lg">I'm a Candidate</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section class="contact" id="contact">
-    <div class="container contact__inner">
-      <div class="contact__info">
-        <div class="section-tag">Get in Touch</div>
-        <h2 class="section-heading">Let's start a<br />conversation.</h2>
-        <p>Our consultants are available to discuss your talent needs in complete confidence. Reach out and we'll respond within one business day.</p>
-        <div class="contact__details">
-          <div class="contact__detail">
-            <div class="detail-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <div>
-              <strong>Sydney</strong>
-              <span>Level 25, 1 Martin Place, Sydney NSW 2000</span>
-            </div>
-          </div>
-          <div class="contact__detail">
-            <div class="detail-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            </div>
-            <div>
-              <strong>Email</strong>
-              <span>hello@bridgeprofessionals.com.au</span>
-            </div>
-          </div>
-          <div class="contact__detail">
-            <div class="detail-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-            </div>
-            <div>
-              <strong>Phone</strong>
-              <span>+61 2 8000 0000</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="contact__form-wrap">
-        <form class="contact__form" onsubmit="handleSubmit(event)">
-          <div class="form-row">
-            <div class="form-group">
-              <label>First Name</label>
-              <input type="text" placeholder="Jane" required />
-            </div>
-            <div class="form-group">
-              <label>Last Name</label>
-              <input type="text" placeholder="Smith" required />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Email Address</label>
-            <input type="email" placeholder="jane@company.com.au" required />
-          </div>
-          <div class="form-group">
-            <label>Organisation</label>
-            <input type="text" placeholder="Your company" />
-          </div>
-          <div class="form-group">
-            <label>I am enquiring as a…</label>
-            <select>
-              <option value="">Select one</option>
-              <option>Hiring Organisation</option>
-              <option>Candidate / Individual</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Message</label>
-            <textarea rows="4" placeholder="Tell us about your needs…"></textarea>
-          </div>
-          <button type="submit" class="btn btn--primary btn--full">Send Message</button>
-          <p class="form__privacy">We treat all enquiries with complete confidentiality.</p>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="container footer__inner">
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
       <div class="footer__brand">
-        <a href="#" class="logo logo--light">
-          <span class="logo__bridge">Bridge</span><span class="logo__pro">Professionals</span>
+        <a href="#top" class="logo" aria-label="Bridge Next Gen home">
+          <span class="logo__mark" aria-hidden="true"></span>
+          <span>Bridge<b>NextGen</b></span>
         </a>
-        <p>Executive recruitment and talent advisory across Australia and New Zealand.</p>
+        <p>The youth bridge club making the world's smartest card game cool again. Friendship, strategy and real competition.</p>
         <div class="footer__social">
-          <a href="#" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          </a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-1.7 0-3 1.3-3 3v2H9v3h2v6h3v-6h2.5l.5-3H14V9z"/></svg></a>
+          <a href="#" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.3 5.3A16 16 0 0 0 15.5 4l-.2.4a12 12 0 0 1 3.3 1.6 11 11 0 0 0-9.3 0A12 12 0 0 1 12.7 4.4L12.5 4a16 16 0 0 0-3.8 1.3C5.3 9 4.6 12.6 4.9 16.1a16 16 0 0 0 4.8 2.4l.6-1a10 10 0 0 1-1.7-.8l.4-.3a8.7 8.7 0 0 0 7.4 0l.4.3a10 10 0 0 1-1.7.8l.6 1a16 16 0 0 0 4.8-2.4c.4-4-.7-7.6-2.6-10.8zM9.7 14c-.7 0-1.3-.7-1.3-1.5S9 11 9.7 11s1.3.7 1.3 1.5S10.4 14 9.7 14zm4.6 0c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5z"/></svg></a>
+          <a href="mailto:hello@bridgenextgen.club" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
         </div>
       </div>
-      <div class="footer__cols">
-        <div class="footer__col">
-          <h5>Services</h5>
-          <a href="#">Executive Search</a>
-          <a href="#">Talent Advisory</a>
-          <a href="#">Contract &amp; Interim</a>
-          <a href="#">Market Intelligence</a>
-        </div>
-        <div class="footer__col">
-          <h5>Sectors</h5>
-          <a href="#">Financial Services</a>
-          <a href="#">Legal &amp; Professional</a>
-          <a href="#">Technology</a>
-          <a href="#">Healthcare</a>
-        </div>
-        <div class="footer__col">
-          <h5>Company</h5>
-          <a href="#">About Us</a>
-          <a href="#">Our Team</a>
-          <a href="#">Insights</a>
-          <a href="#">Contact</a>
-        </div>
+      <div class="footer__col">
+        <h4>Explore</h4>
+        <a href="#about">About bridge</a>
+        <a href="#why">Why join</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#learn">Learn</a>
+      </div>
+      <div class="footer__col">
+        <h4>Contact</h4>
+        <a href="mailto:hello@bridgenextgen.club">hello@bridgenextgen.club</a>
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">Discord</a>
       </div>
     </div>
     <div class="footer__bottom">
-      <div class="container">
-        <span>© 2026 Bridge Professionals Pty Ltd · ABN 00 000 000 000</span>
-        <span>Privacy Policy · Terms of Use</span>
-      </div>
+      <span>© <span id="year"></span> Bridge Next Gen. All rights reserved.</span>
+      <span>Made for fast thinkers ♠ ♥ ♦ ♣</span>
     </div>
-  </footer>
+  </div>
+</footer>
 
-  <script src="app.js"></script>
+<script>
+/* ============================================================
+   1. LOADER — hide once the page is ready
+   ============================================================ */
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 500);
+});
+
+/* Capability flags — respected throughout */
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE_POINTER = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ============================================================
+   2. NAVBAR — scrolled state + mobile menu
+   ============================================================ */
+const nav = document.getElementById('nav');
+const burger = document.getElementById('burger');
+const navLinks = document.getElementById('navLinks');
+
+const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 30);
+onScroll();
+window.addEventListener('scroll', onScroll, { passive: true });
+
+burger.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  burger.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', open);
+});
+navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  navLinks.classList.remove('open');
+  burger.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+/* ============================================================
+   3. INTERSECTION OBSERVER — fade-up reveals + counters
+   ============================================================ */
+const io = new IntersectionObserver((entries, obs) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('in');
+    if (entry.target.dataset.count !== undefined) animateCount(entry.target);
+    obs.unobserve(entry.target);
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal, [data-count]').forEach(el => io.observe(el));
+
+/* Animated counters — ease-out toward the target value */
+function animateCount(el) {
+  const target = parseInt(el.dataset.count, 10);
+  const numSpan = el.querySelector('.gradient-text');
+  if (REDUCED) { numSpan.textContent = target; return; }
+  const duration = 1600;
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+    numSpan.textContent = Math.round(target * eased);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================
+   4. PARTICLE BACKGROUND — lightweight canvas
+   ============================================================ */
+(function particles() {
+  if (REDUCED) return;
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let w, h, pts, raf;
+  const COLORS = ['#4FD1FF', '#7B61FF', '#00E5A8', '#FFC857'];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    const count = Math.min(70, Math.floor(w / 22)); // density scales with width
+    pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.8 + 0.6,
+      c: COLORS[Math.floor(Math.random() * COLORS.length)]
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.globalAlpha = 0.6;
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    raf = requestAnimationFrame(draw);
+  }
+  resize(); draw();
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(resize, 200); });
+  // Pause when tab hidden to save battery / CPU
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelAnimationFrame(raf); else draw();
+  });
+})();
+
+/* ============================================================
+   5. CUSTOM CURSOR + interactive hover targets
+   ============================================================ */
+(function cursor() {
+  if (!FINE_POINTER) return;
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+  });
+  // Ring follows with a smooth lag
+  (function loop() {
+    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+    ring.style.transform = `translate(${rx - 20}px, ${ry - 20}px)`;
+    requestAnimationFrame(loop);
+  })();
+
+  const hoverables = 'a, button, .feature, .quote, .level, .tile, .stat';
+  document.querySelectorAll(hoverables).forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('is-hover'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('is-hover'));
+  });
+})();
+
+/* ============================================================
+   6. MOUSE PARALLAX — hero cards + suits
+   ============================================================ */
+(function parallax() {
+  if (REDUCED || !FINE_POINTER) return;
+  const cards = document.querySelectorAll('.pcard');
+  const suits = document.querySelectorAll('.suit');
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  window.addEventListener('mousemove', e => {
+    tx = (e.clientX / innerWidth - 0.5);
+    ty = (e.clientY / innerHeight - 0.5);
+  });
+  (function loop() {
+    cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+    cards.forEach((c, i) => {
+      const d = (i + 1) * 14;
+      c.style.marginLeft = (cx * d) + 'px';
+      c.style.marginTop = (cy * d) + 'px';
+    });
+    suits.forEach((s, i) => {
+      const d = (i + 1) * 22;
+      s.style.transform = `translate(${cx * d}px, ${cy * d}px)`;
+    });
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ============================================================
+   7. FEATURE CARD — pointer-tracked glow
+   ============================================================ */
+document.querySelectorAll('.feature').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
+/* ============================================================
+   8. CONFETTI — celebratory burst on "Join" clicks
+   ============================================================ */
+function confettiBurst(x, y) {
+  if (REDUCED) return;
+  const COLORS = ['#4FD1FF', '#7B61FF', '#00E5A8', '#FFC857', '#F7FAFC'];
+  const SUITS = ['♠', '♥', '♦', '♣'];
+  const N = 46;
+  for (let i = 0; i < N; i++) {
+    const el = document.createElement('span');
+    const isSuit = Math.random() > 0.5;
+    el.textContent = isSuit ? SUITS[Math.floor(Math.random() * 4)] : '';
+    Object.assign(el.style, {
+      position: 'fixed', left: x + 'px', top: y + 'px', zIndex: 9500,
+      pointerEvents: 'none', fontSize: (Math.random() * 12 + 10) + 'px',
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      width: isSuit ? 'auto' : '8px', height: isSuit ? 'auto' : '8px',
+      background: isSuit ? 'none' : COLORS[Math.floor(Math.random() * COLORS.length)],
+      borderRadius: '2px', willChange: 'transform, opacity'
+    });
+    document.body.appendChild(el);
+    const angle = Math.random() * Math.PI * 2;
+    const velocity = Math.random() * 9 + 4;
+    let vx = Math.cos(angle) * velocity;
+    let vy = Math.sin(angle) * velocity - 6;
+    let px = x, py = y, op = 1, rot = 0;
+    (function fall() {
+      vy += 0.35; px += vx; py += vy; op -= 0.018; rot += 12;
+      el.style.transform = `translate(${px - x}px, ${py - y}px) rotate(${rot}deg)`;
+      el.style.opacity = op;
+      if (op > 0) requestAnimationFrame(fall); else el.remove();
+    })();
+  }
+}
+document.querySelectorAll('[data-confetti]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const r = btn.getBoundingClientRect();
+    confettiBurst(r.left + r.width / 2, r.top + r.height / 2);
+  });
+});
+
+/* ============================================================
+   9. FOOTER YEAR
+   ============================================================ */
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
 </body>
 </html>
